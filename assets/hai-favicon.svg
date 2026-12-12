@@ -1,11 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
-  <rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="#06070A" stroke="#2D3444" stroke-width="3"/>
-  <g transform="translate(10.00, 28.50) scale(0.01388, -0.01388) translate(0.0, 0.0)">
-      <path d="M196 0V1536H388V864H1796V1536H1988V0H1796V704H388V0Z" transform="translate(0,0)" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="26" stroke-linejoin="round"/>
-      <path d="M128 512V672H896V512Z" transform="translate(2274,0)" fill="#9AA6BC" stroke="#9AA6BC" stroke-width="26" stroke-linejoin="round"/>
-  </g>
-  <g transform="translate(13.47, 56.82) scale(0.01388, -0.01388) translate(0.0, 0.0)">
-      <path d="M64 0 960 1536H1216L2112 0H1888L1696 352H480L288 0ZM576 512H1600L1088 1408Z" transform="translate(0,0)" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="26" stroke-linejoin="round"/>
-      <path d="M192 0V1536H384V0Z" transform="translate(2286,0)" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="26" stroke-linejoin="round"/>
+  <style>
+    .hai-letter { fill: #050507; stroke: #050507; stroke-width: 75; stroke-linejoin: round; }
+    .hai-dash { fill: #4B5563; stroke: #4B5563; stroke-width: 75; stroke-linejoin: round; }
+    @media (prefers-color-scheme: dark) {
+      .hai-letter { fill: #FFFFFF; stroke: #FFFFFF; }
+      .hai-dash { fill: #9AA6BC; stroke: #9AA6BC; }
+    }
+  </style>
+  <g transform="translate(1.0, 39.8) scale(0.00947, -0.00947)">
+    <path class="hai-letter" d="M196 0V1536H388V864H1796V1536H1988V0H1796V704H388V0Z" transform="translate(0,0)"/>
+    <path class="hai-dash" d="M128 512V672H896V512Z" transform="translate(2404,0)"/>
+    <path class="hai-letter" d="M64 0 960 1536H1216L2112 0H1888L1696 352H480L288 0ZM576 512H1600L1088 1408Z" transform="translate(3648,0)"/>
+    <path class="hai-letter" d="M192 0V1536H384V0Z" transform="translate(6044,0)"/>
   </g>
 </svg>

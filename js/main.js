@@ -1,0 +1,335 @@
+(function(){
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // header: soft blur only after scroll, never a divider line
+  var nav=document.querySelector('.nav');
+  function onScroll(){nav.classList.toggle('scrolled',window.scrollY>8)}
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  // category filter with smooth card transitions
+  var tabs=document.querySelectorAll('.tab'),cards=document.querySelectorAll('.wf');
+  tabs.forEach(function(t){t.addEventListener('click',function(){
+    tabs.forEach(function(x){x.classList.remove('active')});t.classList.add('active');
+    var f=t.dataset.filter;
+    cards.forEach(function(c){
+      var show=f==='all'||c.dataset.cat===f;
+      c.classList.toggle('hide',!show);
+      if(show&&!reduce){c.classList.remove('enter');void c.offsetWidth;c.classList.add('enter')}
+    });
+  })});
+
+  // drawers
+  document.querySelectorAll('.drawer-btn').forEach(function(b){b.addEventListener('click',function(){
+    var body=b.nextElementSibling,open=body.classList.toggle('open');
+    b.setAttribute('aria-expanded',open);
+  })});
+
+  // json highlight
+  document.querySelectorAll('code.json').forEach(function(el){
+    var raw=el.textContent;el.dataset.raw=raw;
+    el.innerHTML=el.innerHTML.replace(/("[^"\n]*")(\s*:)?|\b(true|false|null)\b|\b(-?\d+\.?\d*)\b/g,function(m,s,c,b,n){
+      if(s)return c?'<span class="jk">'+s+'</span>'+c:'<span class="js">'+s+'</span>';
+      if(b)return '<span class="jb">'+b+'</span>';
+      return '<span class="jn">'+n+'</span>';
+    });
+  });
+
+  // copy with "Copied!" feedback
+  document.querySelectorAll('[data-copy]').forEach(function(btn){btn.addEventListener('click',function(){
+    var txt=btn.parentElement.querySelector('code').dataset.raw;
+    var done=function(){btn.textContent='Copied!';btn.classList.add('done');setTimeout(function(){btn.textContent='Copy JSON';btn.classList.remove('done')},1600)};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,fb)}else fb();
+    function fb(){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(ta);done()}
+  })});
+
+  // spotlight hover on cards and tiles
+  document.querySelectorAll('.wf, .tile').forEach(function(el){
+    el.addEventListener('pointermove',function(e){
+      var r=el.getBoundingClientRect();
+      el.style.setProperty('--mx',(e.clientX-r.left)+'px');
+      el.style.setProperty('--my',(e.clientY-r.top)+'px');
+    });
+  });
+
+  // hero sandbox terminal replay
+  (function(){
+    var body=document.querySelector('.term-body'),btn=document.querySelector('.replay');
+    if(!body||!btn)return;
+    var lines=Array.prototype.slice.call(body.querySelectorAll('p')),timer=null;
+    btn.addEventListener('click',function(){
+      if(timer)clearInterval(timer);
+      lines.forEach(function(p){p.classList.add('pending')});
+      btn.classList.add('running');
+      var i=0,step=reduce?0:420;
+      timer=setInterval(function(){
+        if(i<lines.length){lines[i].classList.remove('pending');i++}
+        if(i>=lines.length){clearInterval(timer);timer=null;btn.classList.remove('running')}
+      },step);
+    });
+  })();
+
+  // ---------- workflow diagrams: graph, inspector, simulation ----------
+  var INFO={
+    wf1:{
+      'Inbound lead':['Make custom webhook / form trigger','New lead arrives from a form, ad lead form or webhook','Lead payload: name, email, company domain, source'],
+      'Search contact':['HubSpot: Search CRM','Find an existing contact by email, fall back to company domain','Matching contact record, or empty result'],
+      'Dedupe':['Make Router: Dedupe','Route "match" to update the existing record, route "new" to the enrichment waterfall','Branch decision: existing vs new lead'],
+      'Update existing':['HubSpot: Update a Contact','Filter: contact already exists. Merge new fields, then stop','Updated contact, no duplicate created'],
+      'Lusha lookup':['Lusha: Enrich contact','Filter: new lead. First step of the waterfall, looks up phone and job title','Phone, title and seniority when Lusha has a match'],
+      'Apollo lookup':['Apollo: Enrich person','Filter: Lusha returned empty. Second step of the waterfall','Phone, title and LinkedIn data when Apollo has a match'],
+      'ZoomInfo lookup':['ZoomInfo: Enrich contact','Filter: Lusha and Apollo returned empty. Final waterfall step','Contact details when ZoomInfo has a match'],
+      'Clay enrichment':['Clay: Enrich company','Pull firmographics and tech stack for the company domain','Industry, headcount, revenue band, technologies'],
+      'Claude ICP score':['Claude prompt: ICP scoring','Score the enriched lead against the ideal customer profile and explain why','Tier A / B / C plus a short reasoning'],
+      'ICP tier':['Make Router: ICP tier','Route tier A, tier B and tier C to different outcomes','Branch decision by ICP tier'],
+      'Deal + AE brief':['HubSpot + Slack + Gmail','Filter: tier A. Create the deal, post an AE brief in Slack, prepare a Gmail draft','Deal record, Slack brief, unsent Gmail draft'],
+      'Nurture enrol':['HubSpot: Enrol in sequence','Filter: tier B. Add the lead to a long-cycle nurture sequence','Contact enrolled in nurture'],
+      'Suppress + alert':['HubSpot + Slack','Filter: tier C. Tag as not a fit and post a data hygiene alert','Tagged contact, Slack hygiene alert'],
+      'Error handler':['Make error handler route','Catches API errors and parse errors. Resume, Break or retry up to 3 times','Logged error, safe retry or stop']
+    },
+    wf2:{
+      'Fireflies':['Fireflies trigger','Transcript ready in Fireflies','Call transcript and metadata'],
+      'Grain':['Grain trigger','Recording processed in Grain','Call transcript and metadata'],
+      'tl;dv':['tl;dv trigger','Meeting ended in tl;dv','Call transcript and metadata'],
+      'Normalize':['Make: data normalization','Dedupe calls seen by more than one tool and map speakers','One clean transcript per call'],
+      'Call stage':['Make Router: Call stage','Route by call stage: discovery, demo or onboarding','Branch decision by call stage'],
+      'Extract 13 fields|discovery schema':['Claude prompt: discovery schema','Extract 13 structured CRM fields from a discovery call','13 fields: pains, goals, budget, timeline, next steps'],
+      'Extract 13 fields|demo schema':['Claude prompt: demo schema','Extract 13 structured CRM fields from a demo call','13 fields: features shown, objections, buying signals'],
+      'Extract 13 fields|onboarding schema':['Claude prompt: onboarding schema','Extract 13 structured CRM fields from an onboarding call','13 fields: goals, stakeholders, success criteria'],
+      'Detect language':['Gemini prompt: language detection','Detect English or Arabic so the follow-up is written in the right language','Language code: EN or AR'],
+      'Upsert contact/deal':['HubSpot: Create or update','Map the 13 extracted fields onto the contact and deal','Updated HubSpot contact and deal'],
+      'Red flags?':['Make Router: Red flags','Route clean calls to the follow-up draft, risky calls to an alert','Branch decision by risk'],
+      'EN/AR follow-up':['ChatGPT prompt + Gmail draft','Write a localized follow-up and save it as a Gmail draft for review','Unsent Gmail draft in EN or AR'],
+      'Red-flag alert':['Slack: post message','Post a red-flag thread to the AE and manager','Slack alert thread with call context'],
+      'Error handler':['Make error handler route','Catches extraction or API errors. Resume, Break or retry up to 3 times','Logged error, safe retry or stop']
+    },
+    wf3:{
+      'Stripe event':['Stripe trigger','Signed Stripe payment or subscription event','Event type, customer id, amount'],
+      'Event type':['Make Router: Event type','Route successful payments, failed payments and cancellations','Branch decision by event type'],
+      'Deal to Closed-Won':['HubSpot: Update deal','Filter: payment succeeded. Match the customer id and move the deal to Closed-Won','Deal in Closed-Won'],
+      'Pull call + emails':['Fireflies + Gmail search','Collect the AE call notes and email threads for this customer','Call summary and email history'],
+      'Onboarding brief':['Claude prompt: handover brief','Summarize goals, PIC contact info and implementation plan','Structured onboarding brief'],
+      'Segment':['Make Router: Segment','Route Enterprise and Mid-Market accounts to the right CSM','Branch decision by segment'],
+      'Enterprise CSM':['Slack: handover thread','Post the parent handover message and a 30-day plan thread for the Enterprise CSM','Slack handover thread'],
+      'Mid-Market CSM':['Slack: handover thread','Post the parent handover message and a 30-day plan thread for the Mid-Market CSM','Slack handover thread'],
+      'Alert BDR':['Slack: alert','Filter: payment failed. Notify the BDR who owns the account','Slack payment failure alert'],
+      'Log payment risk':['HubSpot: Update deal + task','Record the payment risk on the deal and create a follow-up task','Deal property updated, task created'],
+      'Flag churn risk':['HubSpot: Update deal','Filter: subscription cancelled. Move stage and record the churn reason','Deal flagged as churn risk'],
+      'Churn alert':['Slack: alert','Notify the CS lead channel about the cancellation','Slack churn alert'],
+      'Error handler':['Make error handler route','Catches API or matching errors. Resume, Break or retry up to 3 times','Logged error, safe retry or stop']
+    },
+    wf4:{
+      'Weekday schedule':['Make scheduled trigger','Runs every weekday at 08:00 and scans accounts','Run timestamp and scan scope'],
+      'Search renewals':['HubSpot: Search deals','Find accounts with a renewal in the next 60 days','List of upcoming renewals'],
+      'AI health score':['Claude + Gemini','Score account health from usage, tickets and tone, cross-checked by Gemini','Health score and band: green, yellow or red'],
+      'Health':['Make Router: Health','Route red, yellow and green accounts','Branch decision by health band'],
+      'Escalate to CSM':['Slack: escalation','Filter: red. Escalate to the CSM with exec sponsor and context','Slack escalation message'],
+      'Save-plan draft':['Gmail: create draft','Write a personalized save-plan email and leave it unsent for review','Unsent Gmail draft'],
+      'At-risk task':['HubSpot: Create task','Create an at-risk follow-up task due in 24 hours','HubSpot task'],
+      'Check-in task':['HubSpot: Create task','Filter: yellow. Create a CSM check-in task within 7 days','HubSpot task'],
+      'Weekly digest':['Slack: digest','Post the weekly list of yellow accounts','Slack digest message'],
+      'Expansion note':['Claude prompt: expansion note','Filter: green. Draft a warm, usage-based expansion note for an existing account','Expansion note draft'],
+      'Queue outreach':['HubSpot: queue for approval','Queue the expansion outreach for AE approval first','Outreach queued, pending approval'],
+      'Error handler':['Make error handler route','Catches API errors. Resume, Break or retry up to 3 times','Logged error, safe retry or stop']
+    }
+  };
+
+  var SIM={
+    wf1:{branch:'new lead, Lusha hit, Tier A',steps:[
+      ['Inbound lead',null,'trigger received','inbound_lead · form'],
+      ['Search contact','Inbound lead','hubspot.search','no duplicate found'],
+      ['Dedupe','Search contact','router: Dedupe','route = new'],
+      ['Lusha lookup','Dedupe','lusha.lookup','phone + title found'],
+      ['Clay enrichment','Lusha lookup','clay.enrich','firmographics · tech stack'],
+      ['Claude ICP score','Clay enrichment','claude.score','tier A · 87'],
+      ['ICP tier','Claude ICP score','router: ICP tier','route = tier A'],
+      ['Deal + AE brief','ICP tier','hubspot.deal + slack.brief + gmail.draft','deal created · brief posted · draft saved']],
+      skipped:['Update existing','Apollo lookup','ZoomInfo lookup','Nurture enrol','Suppress + alert','Error handler']},
+    wf2:{branch:'Grain demo call, Arabic, no red flags',steps:[
+      ['Grain',null,'trigger received','grain · recording processed'],
+      ['Normalize','Grain','normalize','dedupe · speaker map'],
+      ['Call stage','Normalize','router: Call stage','route = demo'],
+      ['Extract 13 fields|demo schema','Call stage','claude.extract','13 fields extracted'],
+      ['Detect language','Extract 13 fields|demo schema','gemini.language','AR'],
+      ['Upsert contact/deal','Detect language','hubspot.upsert','13 fields mapped'],
+      ['Red flags?','Upsert contact/deal','router: Red flags','no red flags'],
+      ['EN/AR follow-up','Red flags?','gmail.draft','Arabic follow-up draft saved']],
+      skipped:['Fireflies','tl;dv','Extract 13 fields|discovery schema','Extract 13 fields|onboarding schema','Red-flag alert','Error handler']},
+    wf3:{branch:'payment succeeded, Enterprise',steps:[
+      ['Stripe event',null,'trigger received','stripe · payment succeeded'],
+      ['Event type','Stripe event','router: Event type','route = payment succeeded'],
+      ['Deal to Closed-Won','Event type','hubspot.deal','Closed-Won · customer matched'],
+      ['Pull call + emails','Deal to Closed-Won','fireflies + gmail','AE call · email threads'],
+      ['Onboarding brief','Pull call + emails','claude.brief','goals · PIC · 30-day plan'],
+      ['Segment','Onboarding brief','router: Segment','route = Enterprise'],
+      ['Enterprise CSM','Segment','slack.handover','parent message + 30-day thread']],
+      skipped:['Mid-Market CSM','Alert BDR','Log payment risk','Flag churn risk','Churn alert','Error handler']},
+    wf4:{branch:'red health band',steps:[
+      ['Weekday schedule',null,'trigger received','schedule · 08:00 scan'],
+      ['Search renewals','Weekday schedule','hubspot.search','renewals in 60 days'],
+      ['AI health score','Search renewals','claude + gemini','health 31 · red'],
+      ['Health','AI health score','router: Health','route = red'],
+      ['Escalate to CSM','Health','slack.escalate','CSM + exec sponsor context'],
+      ['Save-plan draft','Escalate to CSM','gmail.draft','personalized, unsent'],
+      ['At-risk task','Save-plan draft','hubspot.task','due in 24h']],
+      skipped:['Check-in task','Weekly digest','Expansion note','Queue outreach','Error handler']}
+  };
+
+  function nums(d){return (d.match(/-?[\d.]+/g)||[]).map(Number)}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function stamp(i){var s=44+i*3,m=12+Math.floor(s/60);s=s%60;return '09:'+(m<10?'0':'')+m+':'+(s<10?'0':'')+s}
+
+  document.querySelectorAll('.wf').forEach(function(card){
+    var id=card.id,svg=card.querySelector('svg.graph'),canvas=card.querySelector('.canvas');
+    if(!svg)return;
+    var groups=Array.prototype.slice.call(svg.querySelectorAll('g.nd, g.rt'));
+    var nodes=groups.map(function(g){
+      var isR=g.classList.contains('rt'),b;
+      if(isR){var p=nums(g.querySelector('polygon').getAttribute('points'));var xs=[p[0],p[2],p[4],p[6]],ys=[p[1],p[3],p[5],p[7]];
+        b={x1:Math.min.apply(null,xs),y1:Math.min.apply(null,ys),x2:Math.max.apply(null,xs),y2:Math.max.apply(null,ys)}}
+      else{var r=g.querySelector('rect');var x=+r.getAttribute('x'),y=+r.getAttribute('y');b={x1:x,y1:y,x2:x+(+r.getAttribute('width')),y2:y+(+r.getAttribute('height'))}}
+      var texts=Array.prototype.slice.call(g.querySelectorAll('text')).map(function(t){return t.textContent.trim()}).filter(function(t){return t!=='TRIGGER'&&t!=='ON ERROR'});
+      var title=texts[0]||'',sub=texts[1]||'';
+      var logos=Array.prototype.slice.call(g.querySelectorAll('use')).map(function(u){return u.getAttribute('href')});
+      var key=title; if(INFO[id]&&!INFO[id][key]&&INFO[id][key+'|'+sub])key=key+'|'+sub;
+      return {el:g,b:b,router:isR,title:title,sub:sub,key:key,logos:logos,trig:g.classList.contains('trig'),err:g.classList.contains('err')};
+    });
+    function nearest(px,py,side){
+      var best=null,bd=1e9;
+      nodes.forEach(function(n){
+        var cx=(n.b.x1+n.b.x2)/2,cy=(n.b.y1+n.b.y2)/2;
+        var dx=side==='end'?Math.min(Math.abs(px-n.b.x1),Math.abs(px-cx)):Math.min(Math.abs(px-n.b.x2),Math.abs(px-cx));
+        var dy=py<n.b.y1?n.b.y1-py:(py>n.b.y2?py-n.b.y2:0);
+        var d=Math.hypot(dx,dy*1.2);
+        if(d<bd){bd=d;best=n}
+      });
+      return best;
+    }
+    var edges=Array.prototype.slice.call(svg.querySelectorAll('path.edge')).map(function(p){
+      var n=nums(p.getAttribute('d'));
+      return {el:p,from:nearest(n[0],n[1],'start'),to:nearest(n[n.length-2],n[n.length-1],'end'),err:p.classList.contains('err')};
+    });
+    var pulses=Array.prototype.slice.call(svg.querySelectorAll('path.pulse'));
+
+    // controls
+    var bar=document.createElement('div');bar.className='runbar';
+    bar.innerHTML='<button class="run-btn" type="button"><span class="ic">&#9654;</span> <span class="tx">Run simulation</span></button><span class="run-status mono">Synthetic sandbox run · watch each step light up</span>';
+    var log=document.createElement('div');log.className='simlog';
+    log.innerHTML='<div class="simlog-bar mono"><i></i><i></i><i></i><span>simulation.log · '+id+'</span><span class="st">idle</span></div><div class="simlog-body mono" aria-live="polite"></div>';
+    var insp=document.createElement('div');insp.className='inspect';insp.hidden=true;insp.setAttribute('aria-live','polite');
+    var lg=canvas.querySelector('.legend');lg.querySelector('.hint').remove();lg.insertAdjacentElement('afterbegin',bar);
+    canvas.insertAdjacentElement('afterend',log);
+    log.insertAdjacentElement('afterend',insp);
+
+    function showInspect(n){
+      nodes.forEach(function(m){m.el.classList.toggle('sel',m===n)});
+      var info=(INFO[id]&&INFO[id][n.key])||['Native module',n.sub||'','Output of this step'];
+      var kind=n.err?'Error handler':n.trig?'Trigger':n.router?'Router':'Action';
+      var logos=n.router?'<span class="dia"></span>':n.logos.map(function(h){return '<svg class="lg" viewBox="0 0 40 40" aria-hidden="true"><use href="'+h+'"/></svg>'}).join('');
+      insp.hidden=false;insp.classList.add('has');
+      insp.innerHTML='<div class="ilogo">'+logos+'</div><div><h4>'+esc(n.title)+(n.sub?' <span style="color:#71717A;font-weight:400">· '+esc(n.sub)+'</span>':'')+'<span class="kind'+(n.err?' er':'')+'">'+kind+'</span></h4>'+
+        '<div class="grid"><div><span>Module</span><p>'+esc(info[0])+'</p></div><div><span>'+(n.router?'Routing rule':'Trigger / filter rule')+'</span><p>'+esc(info[1])+'</p></div><div><span>Outputs</span><p>'+esc(info[2])+'</p></div></div></div>';
+    }
+    insp.innerHTML='<div class="ilogo"><span class="dia"></span></div><div><h4>Node inspector</h4><p class="placeholder">Click any node or router in the diagram to see its native module, trigger or filter rule, and what data it outputs.</p></div>';
+    nodes.forEach(function(n){
+      n.el.setAttribute('tabindex','0');n.el.setAttribute('role','button');
+      n.el.setAttribute('aria-label','Inspect '+(n.router?'router ':'')+n.title);
+      n.el.addEventListener('click',function(){showInspect(n)});
+      n.el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();showInspect(n)}});
+    });
+
+    // simulation
+    var runBtn=bar.querySelector('.run-btn'),status=bar.querySelector('.run-status');
+    var logBody=log.querySelector('.simlog-body'),logState=log.querySelector('.st');
+    var timers=[],running=false;
+    function clearTimers(){timers.forEach(clearTimeout);timers=[]}
+    function reset(){
+      nodes.forEach(function(n){n.el.classList.remove('sim-active','sim-done','sim-dim')});
+      edges.forEach(function(e){e.el.classList.remove('sim-on','sim-dim')});
+      pulses.forEach(function(p){p.classList.remove('sim-hide')});
+    }
+    function findEdge(a,b){for(var i=0;i<edges.length;i++){if(edges[i].from===a&&edges[i].to===b)return edges[i]}return null}
+    function byKey(k){for(var i=0;i<nodes.length;i++){if(nodes[i].key===k)return nodes[i]}return null}
+    function run(){
+      var sim=SIM[id];if(!sim)return;
+      clearTimers();reset();running=true;
+      runBtn.classList.add('running');runBtn.querySelector('.tx').textContent='Stop simulation';runBtn.querySelector('.ic').innerHTML='&#9632;';
+      log.classList.add('open');logBody.innerHTML='';logState.textContent='running';
+      status.innerHTML='Running branch: <b>'+esc(sim.branch)+'</b>';
+      var steps=sim.steps.map(function(s){return {n:byKey(s[0]),from:s[1]?byKey(s[1]):null,op:s[2],detail:s[3]}});
+      var inPath=steps.map(function(s){return s.n});
+      nodes.forEach(function(n){if(inPath.indexOf(n)<0)n.el.classList.add('sim-dim')});
+      edges.forEach(function(e){e.el.classList.add('sim-dim')});
+      pulses.forEach(function(p){p.classList.add('sim-hide')});
+      var gap=reduce?0:850;
+      steps.forEach(function(s,i){
+        timers.push(setTimeout(function(){
+          if(s.from){var e=findEdge(s.from,s.n);if(e){e.el.classList.remove('sim-dim');e.el.classList.add('sim-on')}}
+          steps.forEach(function(p){if(p.n)p.n.el.classList.remove('sim-active')});
+          steps.slice(0,i).forEach(function(p){if(p.n)p.n.el.classList.add('sim-done')});
+          if(s.n)s.n.el.classList.add('sim-active');
+          var p=document.createElement('p');
+          p.innerHTML='<em>'+stamp(i)+'</em> <b class="rt-tag">&#10003; '+esc(s.op)+'</b> <span class="br">· '+esc(s.detail)+'</span>';
+          logBody.appendChild(p);logBody.scrollTop=logBody.scrollHeight;
+        },gap*i+ (s.from?0:0)));
+      });
+      timers.push(setTimeout(function(){
+        steps.forEach(function(p){if(p.n){p.n.el.classList.remove('sim-active');p.n.el.classList.add('sim-done')}});
+        var p=document.createElement('p');p.className='done';p.innerHTML='<em>'+stamp(steps.length)+'</em> run complete · '+steps.length+' steps · branch: '+esc(sim.branch);
+        logBody.appendChild(p);logState.textContent='complete';
+        status.innerHTML='Last run: <b>'+esc(sim.branch)+'</b> · '+steps.length+' steps';
+        running=false;runBtn.classList.remove('running');runBtn.querySelector('.tx').textContent='Run simulation';runBtn.querySelector('.ic').innerHTML='&#9654;';
+      },gap*steps.length+200));
+    }
+    function stop(){
+      clearTimers();running=false;reset();
+      runBtn.classList.remove('running');runBtn.querySelector('.tx').textContent='Run simulation';runBtn.querySelector('.ic').innerHTML='&#9654;';
+      logState.textContent='stopped';status.textContent='Simulation stopped';
+    }
+    runBtn.addEventListener('click',function(){if(running)stop();else run()});
+  });
+})();
+
+// ---------- booking modal ----------
+(function(){
+  var modal=document.getElementById('bookModal');if(!modal)return;
+  var form=document.getElementById('bookForm'),ok=document.getElementById('bookOk'),okMsg=document.getElementById('okMsg');
+  var lastFocus=null;
+  function open(){
+    lastFocus=document.activeElement;form.hidden=false;ok.hidden=true;
+    modal.hidden=false;modal.setAttribute('aria-hidden','false');
+    void modal.offsetWidth;modal.classList.add('open');document.body.classList.add('modal-open');
+    setTimeout(function(){var f=form.querySelector('input');if(f)f.focus()},60);
+  }
+  function close(){
+    modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.classList.remove('modal-open');
+    setTimeout(function(){if(!modal.classList.contains('open'))modal.hidden=true},230);
+    if(lastFocus&&lastFocus.focus)lastFocus.focus();
+  }
+  document.querySelectorAll('[data-book]').forEach(function(b){b.addEventListener('click',open)});
+  modal.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',close)});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&modal.classList.contains('open')){close();return}
+    if(e.key==='Tab'&&modal.classList.contains('open')){
+      var f=Array.prototype.slice.call(modal.querySelectorAll('button:not([hidden]),input,textarea')).filter(function(x){return x.offsetParent!==null});
+      if(!f.length)return;var first=f[0],last=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+    }
+  });
+  function setErr(el,msg){var w=el.closest('.fld');w.classList.toggle('bad',!!msg);w.querySelector('.fld-err').textContent=msg||''}
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var n=form.name,em=form.email,co=form.company,g=form.goal,good=true,first=null;
+    function chk(el,cond,msg){if(!cond){setErr(el,msg);good=false;if(!first)first=el}else setErr(el,'')}
+    chk(n,n.value.trim().length>=2,'Please enter your name.');
+    chk(em,/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em.value.trim()),'Please enter a valid email address.');
+    chk(co,co.value.trim().length>=2,'Please enter your company name.');
+    chk(g,g.value.trim().length>=10,'Tell me a little more (at least a short sentence).');
+    if(!good){first.focus();return}
+    okMsg.textContent='Thanks '+n.value.trim().split(/\s+/)[0]+'. I will reply to '+em.value.trim()+' within one business day to confirm a time for your free 30-minute call.';
+    form.hidden=true;ok.hidden=false;form.reset();
+    ['name','email','company','goal'].forEach(function(k){setErr(form[k],'')});
+    var cb=ok.querySelector('button');if(cb)cb.focus();
+  });
+  form.querySelectorAll('input,textarea').forEach(function(el){el.addEventListener('input',function(){setErr(el,'')})});
+})();

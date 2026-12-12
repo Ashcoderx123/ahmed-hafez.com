@@ -1,5 +1,8 @@
 (function(){
+  var ar=document.documentElement.lang==='ar';
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var runLabel=ar?'تشغيل المحاكاة':'Run Simulation';
+  var stopLabel=ar?'إيقاف المحاكاة':'Stop Simulation';
 
   // header: frosted bar, slightly deeper once the page scrolls
   var nav=document.querySelector('.nav');
@@ -276,12 +279,16 @@
 
     // controls
     var bar=document.createElement('div');bar.className='runbar';
-    bar.innerHTML='<button class="run-btn" type="button"><span class="ic">&#9654;</span> <span class="tx">Run Simulation</span></button><span class="run-status mono">Synthetic sandbox run · watch each step light up</span>';
+    if(ar)bar.setAttribute('dir','rtl');
+    bar.innerHTML='<button class="run-btn" type="button"><span class="ic">&#9654;</span> <span class="tx">'+runLabel+'</span></button><span class="run-status mono">'+(ar?'بيانات تجريبية · تابع إضاءة كل خطوة':'Synthetic sandbox run · watch each step light up')+'</span>';
     var log=document.createElement('div');log.className='simlog';
-    log.innerHTML='<div class="simlog-bar mono"><i></i><i></i><i></i><span>simulation.log · '+id+'</span><span class="st">idle</span></div><div class="simlog-body mono" aria-live="polite"></div>';
+    log.setAttribute('dir','ltr');
+    log.innerHTML='<div class="simlog-bar mono"><i></i><i></i><i></i><span>simulation.log · '+id+'</span><span class="st">'+(ar?'جاهز':'idle')+'</span></div><div class="simlog-body mono" aria-live="polite"></div>';
     var insp=document.createElement('div');insp.className='inspect';insp.hidden=true;insp.setAttribute('aria-live','polite');
-    var lg=canvas.querySelector('.legend');lg.querySelector('.hint').remove();lg.insertAdjacentElement('afterbegin',bar);
+    var lg=canvas.querySelector('.legend');
+    if(lg){var hint=lg.querySelector('.hint');if(hint)hint.remove();lg.insertAdjacentElement('afterbegin',bar)}
     canvas.insertAdjacentElement('afterend',log);
+    if(!ar){
     log.insertAdjacentElement('afterend',insp);
 
     function showInspect(n){
@@ -300,6 +307,7 @@
       n.el.addEventListener('click',function(){showInspect(n)});
       n.el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();showInspect(n)}});
     });
+    }
 
     // simulation
     var runBtn=bar.querySelector('.run-btn'),status=bar.querySelector('.run-status');
@@ -316,9 +324,9 @@
     function run(){
       var sim=SIM[id];if(!sim)return;
       clearTimers();reset();running=true;
-      runBtn.classList.add('running');runBtn.querySelector('.tx').textContent='Stop Simulation';runBtn.querySelector('.ic').innerHTML='&#9632;';
-      log.classList.add('open');logBody.innerHTML='';logState.textContent='running';
-      status.innerHTML='Running branch: <b>'+esc(sim.branch)+'</b>';
+      runBtn.classList.add('running');runBtn.querySelector('.tx').textContent=stopLabel;runBtn.querySelector('.ic').innerHTML='&#9632;';
+      log.classList.add('open');logBody.innerHTML='';logState.textContent=ar?'يعمل':'running';
+      status.innerHTML=ar?'جاري تشغيل المحاكاة':'Running branch: <b>'+esc(sim.branch)+'</b>';
       var steps=sim.steps.map(function(s){return {n:byKey(s[0]),from:s[1]?byKey(s[1]):null,op:s[2],detail:s[3]}});
       var inPath=steps.map(function(s){return s.n});
       nodes.forEach(function(n){if(inPath.indexOf(n)<0)n.el.classList.add('sim-dim')});
@@ -339,15 +347,15 @@
       timers.push(setTimeout(function(){
         steps.forEach(function(p){if(p.n){p.n.el.classList.remove('sim-active');p.n.el.classList.add('sim-done')}});
         var p=document.createElement('p');p.className='done';p.innerHTML='<em>'+stamp(steps.length)+'</em> run complete · '+steps.length+' steps · branch: '+esc(sim.branch);
-        logBody.appendChild(p);logState.textContent='complete';
-        status.innerHTML='Last run: <b>'+esc(sim.branch)+'</b> · '+steps.length+' steps';
-        running=false;runBtn.classList.remove('running');runBtn.querySelector('.tx').textContent='Run Simulation';runBtn.querySelector('.ic').innerHTML='&#9654;';
+        logBody.appendChild(p);logState.textContent=ar?'اكتمل':'complete';
+        status.innerHTML=ar?('اكتملت المحاكاة · '+steps.length+' خطوات'):('Last run: <b>'+esc(sim.branch)+'</b> · '+steps.length+' steps');
+        running=false;runBtn.classList.remove('running');runBtn.querySelector('.tx').textContent=runLabel;runBtn.querySelector('.ic').innerHTML='&#9654;';
       },gap*steps.length+200));
     }
     function stop(){
       clearTimers();running=false;reset();
-      runBtn.classList.remove('running');runBtn.querySelector('.tx').textContent='Run Simulation';runBtn.querySelector('.ic').innerHTML='&#9654;';
-      logState.textContent='stopped';status.textContent='Simulation stopped';
+      runBtn.classList.remove('running');runBtn.querySelector('.tx').textContent=runLabel;runBtn.querySelector('.ic').innerHTML='&#9654;';
+      logState.textContent=ar?'متوقف':'stopped';status.textContent=ar?'تم إيقاف المحاكاة':'Simulation stopped';
     }
     runBtn.addEventListener('click',function(){if(running)stop();else run()});
   });
@@ -384,7 +392,7 @@
     });
     if(!card||!stageBadge)return;
     var n=stageCards.indexOf(card)+1;
-    stageBadge.textContent='Workflow '+n+' of 7';
+    stageBadge.textContent=ar?('نموذج '+n+' من 7'):('Workflow '+n+' of 7');
     stageTitle.textContent=card.dataset.title;
     stageCat.textContent=card.dataset.catlabel+' · '+card.dataset.audience;
     stageOut.textContent=card.dataset.outcome;
@@ -413,13 +421,14 @@
 })();
   // Tools → AI Core → Systems constellation. Class toggles only — no requestAnimationFrame.
   (function(){
+    var ar=document.documentElement.lang==='ar';
     var stage=document.getElementById('c-stage');
     if(!stage)return;
     var bar=document.getElementById('c-bar');
     var payoffText=document.getElementById('c-payoff-text');
     var resetBtn=document.getElementById('c-reset');
     var tip=document.getElementById('c-tip');
-    var DEFAULT='Hover or tap any tool to see the business outcome.';
+    var DEFAULT=ar?'اضغط أو مرّر على أي أداة لمشاهدة كيف يربطها الذكاء الاصطناعي بباقي نظامك.':'Hover or tap any tool to see the business outcome.';
     var LEFT={
       calendly:{rights:['gcal','slack'],also:['gmail'],payoff:'Calendly booking confirmed -> AI sends reminders & updates CRM automatically'},
       stripe:{rights:['hubspot','slack'],payoff:'Stripe payment clears -> AI updates HubSpot deal stage & alerts your team in Slack'},
@@ -453,6 +462,47 @@
         if(RIGHT[rid].lefts.indexOf(lid)<0)RIGHT[rid].lefts.push(lid);
       });
     });
+    if(ar){
+      var arLeft={
+        calendly:'تأكيد حجز Calendly ← الذكاء الاصطناعي يرسل التذكيرات ويحدّث الـ CRM تلقائياً',
+        stripe:'إتمام دفع Stripe ← الذكاء الاصطناعي يحدّث مرحلة الصفقة في HubSpot وينبّه الفريق في Slack',
+        shopify:'سلة متروكة أو طلب جديد ← متابعة بالذكاء الاصطناعي ومزامنة الـ CRM',
+        salla:'سلة متروكة أو طلب جديد ← متابعة بالذكاء الاصطناعي ومزامنة الـ CRM',
+        gmail:'بريد عميل جديد ← الذكاء الاصطناعي يسجله في HubSpot ويجهّز الرد التالي',
+        forms:'إرسال النموذج ← الذكاء الاصطناعي يؤهل العميل، يسجله في الجدول، ويحدّث HubSpot',
+        grain:'انتهاء مكالمة Grain ← الذكاء الاصطناعي يكتب الملاحظات في Notion وHubSpot ثم يشغّل سيناريو Make',
+        clay:'وصول بيانات Clay ← الذكاء الاصطناعي يحدّث الجدول ويطلق سيناريو Make التالي'
+      };
+      var arRight={
+        hubspot:'HubSpot يبقى سجل النظام ← الذكاء الاصطناعي يزامن الصفقة وجهة الاتصال والخطوة التالية من الحدث',
+        make:'Make يشغّل السيناريو ← الذكاء الاصطناعي يحوّل الحدث إلى الإجراء التالي في الـ CRM والبريد',
+        zapier:'Zapier يلتقط الحدث ← الذكاء الاصطناعي يوجهه إلى المتابعة المناسبة',
+        slack:'Slack يستقبل التنبيه ← الذكاء الاصطناعي ينشر النتيجة فور وقوع الحدث',
+        outlook:'Outlook يحمل الرسالة ← الذكاء الاصطناعي يصيغها من الحدث ويبقي المحادثة جاهزة',
+        notion:'Notion يحتفظ بالملخص ← الذكاء الاصطناعي يحفظ ملاحظات المكالمة أو النموذج في الصفحة الصحيحة',
+        sheets:'Google Sheets يسجل الصف ← الذكاء الاصطناعي يكتب بيانات العميل أو الطلب تلقائياً',
+        gcal:'Google Calendar يحفظ الموعد ← الذكاء الاصطناعي يثبت الحجز ويرتب التذكيرات'
+      };
+      var arAi={
+        claude:'Claude يقرأ المحادثة أو المكالمة ← الذكاء الاصطناعي يحدّث HubSpot ويحفظ الملاحظة وينبّه Slack',
+        chatgpt:'ChatGPT يكتب المتابعة ← الذكاء الاصطناعي يرسل البريد ويزامن سجل الـ CRM',
+        gemini:'Gemini ينظّم البيانات ← الذكاء الاصطناعي يكتب الجدول والتقويم وصفحة Notion',
+        grok:'Grok يراقب الحدث ← الذكاء الاصطناعي ينبّه Slack ويسلّم الخطوة التالية إلى Zapier'
+      };
+      Object.keys(arLeft).forEach(function(k){if(LEFT[k])LEFT[k].payoff=arLeft[k]});
+      Object.keys(arRight).forEach(function(k){RIGHT_PAY[k]=arRight[k]});
+      Object.keys(arAi).forEach(function(k){if(AI[k])AI[k].payoff=arAi[k]});
+    }
+    function paintPayoff(s){
+      if(!payoffText)return;
+      if(!ar){payoffText.textContent=s;return}
+      var brands=['Google Calendar','Google Sheets','ChatGPT','Calendly','HubSpot','Shopify','Gemini','Claude','Stripe','Zapier','Notion','Gmail','Outlook','Slack','Grain','Clay','Make','Grok','CRM'];
+      var html=String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]});
+      brands.forEach(function(b){
+        html=html.replace(new RegExp('(?<![A-Za-z0-9])'+b.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![A-Za-z0-9])','g'),'<span dir="ltr" class="ltr">'+b+'</span>');
+      });
+      payoffText.innerHTML=html;
+    }
     var tiles=Array.prototype.slice.call(stage.querySelectorAll('.c-tile'));
     var beams=Array.prototype.slice.call(document.querySelectorAll('#c-stage .c-beam'));
     var locked=null;
@@ -472,7 +522,7 @@
       var info=resolve(id);
       stage.classList.toggle('has-focus',!!info);
       if(bar)bar.classList.toggle('is-on',!!info);
-      if(payoffText)payoffText.textContent=info?info.payoff:DEFAULT;
+      paintPayoff(info?info.payoff:DEFAULT);
       tiles.forEach(function(btn){
         var bid=btn.getAttribute('data-id');
         var side=btn.getAttribute('data-side');

@@ -411,3 +411,128 @@
   if(prevBtn)prevBtn.addEventListener('click',function(){stepWorkflow(-1)});
   if(nextBtn)nextBtn.addEventListener('click',function(){stepWorkflow(1)});
 })();
+  // Tools → AI Core → Systems constellation. Class toggles only — no requestAnimationFrame.
+  (function(){
+    var stage=document.getElementById('c-stage');
+    if(!stage)return;
+    var bar=document.getElementById('c-bar');
+    var payoffText=document.getElementById('c-payoff-text');
+    var resetBtn=document.getElementById('c-reset');
+    var tip=document.getElementById('c-tip');
+    var DEFAULT='Hover or tap any tool to see the business outcome.';
+    var LEFT={
+      calendly:{rights:['gcal','slack'],also:['gmail'],payoff:'Calendly booking confirmed -> AI sends reminders & updates CRM automatically'},
+      stripe:{rights:['hubspot','slack'],payoff:'Stripe payment clears -> AI updates HubSpot deal stage & alerts your team in Slack'},
+      shopify:{rights:['hubspot'],also:['gmail'],payoff:'Abandoned cart or order triggers AI follow-up & syncs CRM'},
+      salla:{rights:['hubspot'],also:['gmail'],payoff:'Abandoned cart or order triggers AI follow-up & syncs CRM'},
+      gmail:{rights:['hubspot','outlook','zapier'],payoff:'New customer email -> AI logs it in HubSpot and drafts the next reply'},
+      forms:{rights:['hubspot','sheets','zapier'],payoff:'Form submitted -> AI qualifies the lead, logs it in Sheets, and syncs HubSpot'},
+      grain:{rights:['hubspot','notion','make'],payoff:'Grain call ends -> AI writes the notes to Notion and HubSpot, then runs the next Make scenario'},
+      clay:{rights:['sheets','make','outlook'],payoff:'Clay enrichment lands -> AI updates the sheet and kicks off the next Make scenario'}
+    };
+    var RIGHT_PAY={
+      hubspot:'HubSpot stays the system of record -> AI syncs the deal, contact, and next step from the trigger',
+      make:'Make runs the scenario -> AI turns the trigger into the next CRM and inbox action',
+      zapier:'Zapier catches the event -> AI routes it into the right follow-up',
+      slack:'Slack gets the alert -> AI posts the outcome as soon as the trigger lands',
+      outlook:'Outlook carries the note -> AI drafts it from the trigger and leaves the thread ready',
+      notion:'Notion holds the write-up -> AI files the call notes or form summary on the right page',
+      sheets:'Google Sheets logs the row -> AI writes the lead or order fields automatically',
+      gcal:'Google Calendar holds the time -> AI places the booking and lines up the reminders'
+    };
+    var AI={
+      claude:{lefts:['grain','gmail','calendly'],rights:['hubspot','notion','slack','gcal'],payoff:'Claude reads the thread or call -> AI updates HubSpot, files the note, and alerts Slack'},
+      chatgpt:{lefts:['shopify','salla','forms','gmail'],rights:['hubspot','sheets'],payoff:'ChatGPT writes the follow-up -> AI sends the email and syncs the CRM record'},
+      gemini:{lefts:['clay','forms'],rights:['sheets','gcal','notion'],payoff:'Gemini structures the data -> AI writes Sheets, Calendar, and the Notion page'},
+      grok:{lefts:['stripe','calendly','shopify'],rights:['slack','outlook','zapier'],payoff:'Grok watches the trigger -> AI alerts Slack and hands the next step to Zapier'}
+    };
+    var RIGHT={};
+    Object.keys(LEFT).forEach(function(lid){
+      (LEFT[lid].rights||[]).forEach(function(rid){
+        if(!RIGHT[rid])RIGHT[rid]={lefts:[]};
+        if(RIGHT[rid].lefts.indexOf(lid)<0)RIGHT[rid].lefts.push(lid);
+      });
+    });
+    var tiles=Array.prototype.slice.call(stage.querySelectorAll('.c-tile'));
+    var beams=Array.prototype.slice.call(document.querySelectorAll('#c-stage .c-beam'));
+    var locked=null;
+
+    function resolve(id){
+      if(!id)return null;
+      if(LEFT[id]){
+        var extra=LEFT[id].also||[];
+        return {side:'left',lefts:[id].concat(extra),rights:LEFT[id].rights.slice(),payoff:LEFT[id].payoff};
+      }
+      if(RIGHT[id])return {side:'right',lefts:RIGHT[id].lefts.slice(),rights:[id],payoff:RIGHT_PAY[id]||DEFAULT};
+      if(AI[id])return {side:'core',lefts:AI[id].lefts.slice(),rights:AI[id].rights.slice(),payoff:AI[id].payoff};
+      return null;
+    }
+    function has(list,id){return list.indexOf(id)>=0}
+    function apply(id){
+      var info=resolve(id);
+      stage.classList.toggle('has-focus',!!info);
+      if(bar)bar.classList.toggle('is-on',!!info);
+      if(payoffText)payoffText.textContent=info?info.payoff:DEFAULT;
+      tiles.forEach(function(btn){
+        var bid=btn.getAttribute('data-id');
+        var side=btn.getAttribute('data-side');
+        var lit=false;
+        if(info){
+          if(bid===id)lit=true;
+          else if(side==='left'&&has(info.lefts,bid))lit=true;
+          else if(side==='right'&&has(info.rights,bid))lit=true;
+          else if(side==='core'&&info.side!=='core')lit=true;
+        }
+        btn.classList.toggle('lit',lit);
+        btn.classList.toggle('dim',!!info&&!lit);
+        btn.classList.toggle('is-source',!!info&&bid===id);
+        btn.setAttribute('aria-pressed',locked===bid?'true':'false');
+      });
+      beams.forEach(function(el){
+        var bid=el.getAttribute('data-id');
+        var side=el.getAttribute('data-side');
+        var hot=false;
+        if(info){
+          if(side==='left'&&has(info.lefts,bid))hot=true;
+          if(side==='right'&&has(info.rights,bid))hot=true;
+        }
+        el.classList.toggle('hot',hot);
+      });
+    }
+    function showTip(btn){
+      if(!tip)return;
+      var label=btn.getAttribute('data-label');
+      if(!label)return;
+      tip.textContent=label;
+      tip.hidden=false;
+      var r=btn.getBoundingClientRect();
+      var above=r.top>42;
+      tip.classList.toggle('is-below',!above);
+      tip.style.left=(r.left+r.width/2)+'px';
+      tip.style.top=(above?r.top-8:r.bottom+8)+'px';
+    }
+    function hideTip(){if(tip)tip.hidden=true}
+    tiles.forEach(function(btn){
+      var id=btn.getAttribute('data-id');
+      btn.addEventListener('pointerenter',function(){apply(id);showTip(btn)});
+      btn.addEventListener('pointerleave',function(){hideTip();apply(locked)});
+      btn.addEventListener('focus',function(){apply(id);showTip(btn)});
+      btn.addEventListener('blur',function(){hideTip();apply(locked)});
+      btn.addEventListener('click',function(){
+        locked=locked===id?null:id;
+        if(resetBtn)resetBtn.hidden=!locked;
+        apply(locked||id);
+      });
+    });
+    if(resetBtn){
+      resetBtn.addEventListener('click',function(){
+        locked=null;
+        resetBtn.hidden=true;
+        hideTip();
+        apply(null);
+      });
+    }
+    window.addEventListener('scroll',hideTip,{passive:true});
+    apply(null);
+  })();
+

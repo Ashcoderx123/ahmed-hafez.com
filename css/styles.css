@@ -23,8 +23,8 @@ button{font-family:inherit}
 .glass{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px -30px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06);transition:border-color .25s,box-shadow .25s}
 
 /* header: no divider line, blends into the canvas */
-.nav{position:sticky;top:0;z-index:50;background:transparent;border:0;transition:background .3s,backdrop-filter .3s}
-.nav.scrolled{background:rgba(0,0,0,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.nav{position:sticky;top:0;z-index:50;background:transparent;border:0;transition:background .3s}
+.nav.scrolled{background:rgba(5,5,7,.92)}
 .nav-in{display:flex;align-items:center;justify-content:space-between;height:68px}
 .brand{display:flex;align-items:center;gap:12px}
 .mark{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:center top;border:1px solid rgba(255,255,255,.22);display:block;background:#09090B;box-shadow:0 0 0 3px rgba(255,255,255,.04)}
@@ -39,7 +39,7 @@ button{font-family:inherit}
 .btn.ghost{background:#0F0F12;color:#FFFFFF;border-color:rgba(255,255,255,.16);box-shadow:none}.btn.ghost:hover,.btn.ghost:focus-visible{transform:translateY(-3px);border-color:rgba(255,255,255,.32);color:#FFFFFF;background:#16161A;text-shadow:0 0 18px rgba(255,255,255,.75);box-shadow:0 6px 24px rgba(255,255,255,.16)}
 
 /* pills and badges */
-.pill{display:inline-flex;align-items:center;gap:9px;padding:7px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);font-size:12px;color:#E4E4E7;backdrop-filter:blur(8px)}
+.pill{display:inline-flex;align-items:center;gap:9px;padding:7px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.16);background:rgba(10,11,16,.92);font-size:12px;color:#E4E4E7}
 .pill i{width:7px;height:7px;border-radius:50%;background:#FFFFFF;box-shadow:0 0 10px rgba(255,255,255,.7);animation:pu 2s infinite}
 .pill.live{border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#E4E4E7;font:500 11.5px/1.35 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace}.pill.live i{background:#E4E4E7;box-shadow:0 0 8px rgba(228,228,231,.5)}
 @keyframes pu{50%{opacity:.35}}
@@ -356,12 +356,10 @@ header.nav{position:sticky;z-index:50}
 
 /* ================= Phase 1: header, hero, conversion sections ================= */
 .nav{
-  background:rgba(6,7,10,.86);
-  backdrop-filter:blur(14px);
-  -webkit-backdrop-filter:blur(14px);
+  background:rgba(5,5,7,.88);
   border-bottom:1px solid rgba(255,255,255,.08);
 }
-.nav.scrolled{background:rgba(6,7,10,.92)}
+.nav.scrolled{background:rgba(5,5,7,.92)}
 .wordmark{
   justify-self:start;
   font:600 14px/1 'Space Grotesk', Inter, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -531,4 +529,30 @@ html{scroll-padding-top:92px}
 }
 @media(prefers-reduced-motion:reduce){
   .wordmark:hover,.wordmark:focus-visible{transform:none}
+}
+
+/* Phase 1.5: portrait scale, about column, booking mark */
+.hero{align-items:center}
+.hero-id{align-items:center;justify-content:center}
+.hero-photo{width:400px;max-width:100%;overflow:visible}
+.hero-photo picture{display:block;width:100%}
+.hero-photo img{width:100%;height:auto;object-fit:contain}
+.who{align-items:center}
+.about-photo{display:flex;align-items:center;justify-content:center;min-width:0;padding:8px 8px 8px 0}
+.about-photo picture{display:block;width:280px;max-width:100%}
+.about-photo img{display:block;width:100%;height:auto;object-fit:contain}
+.foot-card.git{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.git-mark{display:flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none;padding:48px 64px 48px 20px}
+.git-mark img{width:230px;max-width:100%;height:auto;display:block;background:transparent;border:0;box-shadow:none}
+@media(max-width:1000px){
+  .foot-card.git{grid-template-columns:1fr}
+  .git-mark{padding:8px 24px 36px}
+  .about-photo{padding:8px 0 0}
+}
+@media(max-width:768px){
+  .hero-id{width:100%}
+  .hero-photo{width:240px;max-width:100%}
+  .about-photo picture{width:260px}
+  .git-mark{padding:4px 0 32px}
+  .git-mark img{width:170px}
 }

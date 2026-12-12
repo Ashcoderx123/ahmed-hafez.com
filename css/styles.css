@@ -556,3 +556,233 @@ html{scroll-padding-top:92px}
   .git-mark{padding:4px 0 32px}
   .git-mark img{width:170px}
 }
+
+/* ================= Phase 2: workflow grid, booking mark, marquee glow ================= */
+.marq .chip.mq{
+  transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease, color .2s ease, background-color .2s ease;
+}
+.marq .chip.mq:hover{
+  border-color:rgba(255,255,255,.45);
+  box-shadow:0 0 22px rgba(255,255,255,.22), inset 0 0 12px rgba(255,255,255,.08);
+  color:#FFFFFF;
+  transform:translateY(-2px);
+  background:rgba(255,255,255,.07);
+}
+.marq .chip.mq:hover .lg{filter:brightness(1.35) contrast(1.05)}
+
+.wf-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:14px;
+  min-width:0;
+}
+.wf-card{
+  appearance:none;
+  -webkit-appearance:none;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:8px;
+  width:100%;
+  min-width:0;
+  margin:0;
+  padding:18px 16px 16px;
+  text-align:left;
+  color:#FFFFFF;
+  font:inherit;
+  cursor:pointer;
+  background:#0A0A0C;
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:18px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+  transition:border-color .2s ease, box-shadow .2s ease, transform .2s ease, background-color .2s ease;
+}
+.wf-card:hover{
+  border-color:rgba(255,255,255,.32);
+  transform:translateY(-2px);
+}
+.wf-card:focus-visible{outline:2px solid rgba(255,255,255,.45);outline-offset:3px}
+.wf-card.active{
+  border-color:rgba(255,255,255,.62);
+  background:#121216;
+  box-shadow:0 0 0 1px rgba(255,255,255,.22), 0 16px 40px -28px rgba(255,255,255,.5);
+}
+.wf-card.hide{display:none}
+.wf-card.enter{animation:wfin .35s ease both}
+.wf-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
+.wf-card-num{
+  font-size:12px;
+  color:#E4E4E7;
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:8px;
+  padding:3px 8px;
+  background:rgba(255,255,255,.04);
+}
+.wf-card-cat{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#A1A1AA}
+.wf-card h3{font-size:17.5px;line-height:1.25;font-weight:600;letter-spacing:-.02em}
+.wf-card-aud{font-size:12.5px;color:#D4D4D8;line-height:1.4}
+.wf-card-out{font-size:13.5px;line-height:1.5;color:#A1A1AA}
+.wf-tools{margin-top:auto;padding-top:6px;font-size:11.5px;line-height:1.45;color:#E4E4E7}
+
+.wf-slot{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:10px;
+  min-width:0;
+  min-height:100%;
+  padding:18px 16px 16px;
+  border-radius:18px;
+  border:1.5px dashed rgba(255,255,255,.38);
+  background:transparent;
+}
+.wf-slot-badge{
+  font-size:11px;
+  letter-spacing:.08em;
+  color:#E4E4E7;
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:99px;
+  padding:4px 10px;
+  background:rgba(255,255,255,.04);
+}
+.wf-slot h3{font-size:18px;line-height:1.25;font-weight:600}
+.wf-slot p{font-size:13.5px;line-height:1.5;color:#A1A1AA}
+.wf-slot-cta{margin-top:auto;border-radius:99px;white-space:normal}
+
+.wf-stage{
+  margin-top:22px;
+  padding:22px 22px 26px;
+  min-width:0;
+  max-width:100%;
+}
+.stage-bar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:16px 24px;
+  margin-bottom:16px;
+}
+.stage-switch{display:flex;align-items:center;gap:10px;flex:none}
+.stage-prev,.stage-next{
+  appearance:none;
+  -webkit-appearance:none;
+  background:#0F0F12;
+  color:#FFFFFF;
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:999px;
+  padding:8px 14px;
+  font:600 13px/1.2 Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  cursor:pointer;
+  transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.stage-prev:hover,.stage-next:hover,.stage-prev:focus-visible,.stage-next:focus-visible{
+  transform:translateY(-2px);
+  border-color:rgba(255,255,255,.45);
+  box-shadow:0 0 18px rgba(255,255,255,.16);
+}
+.stage-badge{
+  font-size:12px;
+  letter-spacing:.04em;
+  color:#E4E4E7;
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:99px;
+  padding:7px 12px;
+  background:rgba(255,255,255,.04);
+  white-space:nowrap;
+}
+.stage-id{min-width:0;flex:1}
+.stage-id h3{font-size:28px;line-height:1.15;font-weight:600;margin-top:4px}
+.stage-out{margin-top:8px;color:#A1A1AA;font-size:15px;line-height:1.5;max-width:760px}
+.stage-panel.wf{
+  display:none;
+  padding:0;
+  margin:0;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  overflow:visible;
+}
+.stage-panel.wf::before{display:none}
+.stage-panel.wf.is-on{display:block;animation:wfin .28s ease both}
+.stage-panel .stackrow{margin-bottom:14px}
+
+.faq-next{
+  margin-top:22px;
+  max-width:860px;
+  color:#A1A1AA;
+  font-size:15px;
+  line-height:1.5;
+}
+.faq-next a{
+  color:#FFFFFF;
+  margin-left:6px;
+  border-bottom:1px solid rgba(255,255,255,.35);
+  transition:border-color .2s, text-shadow .2s;
+}
+.faq-next a:hover,.faq-next a:focus-visible{
+  border-color:#FFFFFF;
+  text-shadow:0 0 16px rgba(255,255,255,.45);
+}
+
+#contact{scroll-margin-top:92px}
+.foot{padding:12px 0 40px}
+.foot-card.git .git-copy{padding:0}
+.git-mark{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  padding:0;
+}
+.git-mark img{
+  display:block;
+  height:auto;
+  max-width:100%;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+}
+
+@media(min-width:641px) and (max-width:1099px){
+  .wf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1100px){
+  .wf-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:1001px){
+  .about-photo picture{width:clamp(290px, 24vw, 350px);max-width:100%}
+  .foot-card.git{
+    grid-template-columns:1.15fr 0.85fr;
+    align-items:center;
+    gap:48px;
+    padding:48px;
+  }
+  .git-mark img{width:clamp(240px, 24vw, 310px)}
+}
+@media(max-width:1000px){
+  .about-photo{justify-content:center;padding:8px 0 0}
+  .about-photo picture{width:260px;max-width:100%}
+  .foot-card.git{
+    grid-template-columns:1fr;
+    align-items:center;
+    gap:20px;
+    padding:32px 24px 28px;
+  }
+  .git-mark{padding:0}
+  .git-mark img{width:180px}
+  .stage-id h3{font-size:24px}
+}
+@media(max-width:640px){
+  .stage-bar{flex-direction:column;align-items:flex-start}
+  .stage-id h3{font-size:22px}
+  .wf-stage{padding:16px 14px 18px}
+}
+@media(prefers-reduced-motion:reduce){
+  .marq .chip.mq:hover,.wf-card:hover,.stage-prev:hover,.stage-next:hover{transform:none}
+  .stage-panel.wf.is-on,.wf-card.enter{animation:none}
+}

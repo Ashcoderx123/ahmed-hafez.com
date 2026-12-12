@@ -6,16 +6,18 @@
   function onScroll(){nav.classList.toggle('scrolled',window.scrollY>8)}
   window.addEventListener('scroll',onScroll,{passive:true});onScroll();
 
-  // category filter with smooth card transitions
-  var tabs=document.querySelectorAll('.tab'),cards=document.querySelectorAll('.wf');
+  // category filter with smooth card transitions (slot 8 always stays at the end)
+  var tabs=document.querySelectorAll('.tab'),gridCards=document.querySelectorAll('.wf-card');
   tabs.forEach(function(t){t.addEventListener('click',function(){
-    tabs.forEach(function(x){x.classList.remove('active')});t.classList.add('active');
+    tabs.forEach(function(x){x.classList.remove('active');x.setAttribute('aria-selected','false')});
+    t.classList.add('active');t.setAttribute('aria-selected','true');
     var f=t.dataset.filter;
-    cards.forEach(function(c){
+    gridCards.forEach(function(c){
       var show=f==='all'||c.dataset.cat===f;
       c.classList.toggle('hide',!show);
       if(show&&!reduce){c.classList.remove('enter');void c.offsetWidth;c.classList.add('enter')}
     });
+    syncStageFilter();
   })});
 
   // drawers
@@ -130,6 +132,42 @@
       'Expansion note':['Claude prompt: expansion note','Filter: green. Draft a warm, usage-based expansion note for an existing account','Expansion note draft'],
       'Queue outreach':['HubSpot: queue for approval','Queue the expansion outreach for AE approval first','Outreach queued, pending approval'],
       'Error handler':['Make error handler route','Catches API errors. Resume, Break or retry up to 3 times','Logged error, safe retry or stop']
+    },
+    wf5:{
+      'Web inquiry':['Make custom webhook / web form','A new inquiry arrives from a clinic, travel, or service form','Name, email, service, preferred window'],
+      'Qualify lead':['Claude prompt: inquiry qualification','Score intent and fit for the service before a slot is offered','Fit decision, intent, and language'],
+      'Fit?':['Make Router: Fit','Route qualified inquiries to scheduling and everyone else to a polite decline','Branch decision: qualified vs not a fit'],
+      'Decline email':['Gmail: send email','Filter: not a fit. Send a short, polite note and stop','Sent decline email'],
+      'Open slots':['Calendly: list availability','Filter: qualified. Read the next open times for the requested service','Open slot list'],
+      'Book slot':['Calendly: create booking','Hold the chosen time and mark it confirmed','Confirmed booking with time and host'],
+      'CRM record':['HubSpot: Create or update','Write the contact and a booking deal so the team can see the appointment','Contact and deal records'],
+      'Timed emails':['Gmail: schedule emails','Queue a 24-hour reminder and a 2-hour reminder','Two scheduled reminder emails'],
+      'Result':['Make Router: Result','After the appointment window, route kept visits and no-shows','Branch decision: kept vs no-show'],
+      'Mark kept':['HubSpot: Update deal','Filter: the guest attended. Mark the booking kept','Deal updated to kept'],
+      'Recovery email':['Gmail: send email','Filter: no-show. Send one rebook offer','Sent recovery email'],
+      'Error handler':['Make error handler route','Catches API or booking errors. Resume, Break or retry up to 3 times','Logged error, safe retry or stop']
+    },
+    wf6:{
+      'Store event':['Shopify, Salla, or Zid webhook','An order is paid or a checkout is abandoned','Event type, cart, customer email'],
+      'Event':['Make Router: Event type','Route paid orders to the CRM sync and abandoned checkouts to recovery','Branch decision: paid vs abandoned'],
+      'Sync order':['HubSpot: Create or update','Filter: order paid. Upsert the contact and log the order','Contact and order record'],
+      'Receipt email':['Gmail: send email','Send the order confirmation after the CRM sync','Sent receipt email'],
+      'Quiet wait':['Make: sleep','Filter: checkout abandoned. Wait 45 minutes so in-progress payments can finish','Resume timestamp'],
+      'Draft recovery':['Claude prompt: cart recovery','Write one personal follow-up from the cart lines and first name','Subject and email body'],
+      'Send recovery':['Gmail: send email','Send the recovery note to the checkout email','Sent recovery email'],
+      'Log in CRM':['HubSpot: Create timeline note','Record the abandoned cart and the email on the contact','Timeline note'],
+      'Error handler':['Make error handler route','Catches store or send errors. Resume, Break or retry up to 3 times','Logged error, safe retry or stop']
+    },
+    wf7:{
+      'Quote sent':['HubSpot: deal stage trigger','A quote or proposal moves to Sent','Quote id, amount, owner, account'],
+      'Plan cadence':['Make: schedule','Set follow-ups for day 2, day 5, and day 10','Next touch date'],
+      'Draft follow-up':['Claude prompt: quote follow-up','Draft the next note from the quote, owner, and last buyer context','Subject and email body'],
+      'Send email':['Gmail or Outlook: send email','Send the draft from the assigned rep’s mailbox','Sent follow-up'],
+      'Reply?':['Make Router: Reply','Route a buyer reply to the owner alert, or advance the cadence when nobody writes back','Branch decision: replied vs no reply'],
+      'Update deal':['HubSpot: Update deal','Filter: the buyer replied. Log the reply on the deal','Deal note'],
+      'Alert rep':['Slack: post message','Ping the assigned rep the moment the reply lands','Slack alert'],
+      'Queue next':['Make: schedule next touch','Filter: no reply. Advance to the next day in the cadence','Next step queued'],
+      'Error handler':['Make error handler route','Catches send or CRM errors. Resume, Break or retry up to 3 times','Logged error, safe retry or stop']
     }
   };
 
@@ -171,7 +209,33 @@
       ['Escalate to CSM','Health','slack.escalate','CSM + exec sponsor context'],
       ['Save-plan draft','Escalate to CSM','gmail.draft','personalized, unsent'],
       ['At-risk task','Save-plan draft','hubspot.task','due in 24h']],
-      skipped:['Check-in task','Weekly digest','Expansion note','Queue outreach','Error handler']}
+      skipped:['Check-in task','Weekly digest','Expansion note','Queue outreach','Error handler']},
+    wf5:{branch:'qualified inquiry, slot booked, reminders queued',steps:[
+      ['Web inquiry',null,'trigger received','web form · consultation'],
+      ['Qualify lead','Web inquiry','claude.qualify','fit · book this week'],
+      ['Fit?','Qualify lead','router: Fit','route = qualified'],
+      ['Open slots','Fit?','calendly.availability','Tue 10:30 open'],
+      ['Book slot','Open slots','calendly.book','slot confirmed'],
+      ['CRM record','Book slot','hubspot.upsert','contact + booking deal'],
+      ['Timed emails','CRM record','email.schedule','24h + 2h reminders']],
+      skipped:['Decline email','Result','Mark kept','Recovery email','Error handler']},
+    wf6:{branch:'abandoned checkout, personalized recovery email',steps:[
+      ['Store event',null,'trigger received','Shopify · checkout abandoned'],
+      ['Event','Store event','router: Event','route = abandoned'],
+      ['Quiet wait','Event','make.sleep','45 min quiet'],
+      ['Draft recovery','Quiet wait','claude.draft','cart email drafted'],
+      ['Send recovery','Draft recovery','email.send','recovery sent'],
+      ['Log in CRM','Send recovery','hubspot.timeline','checkout logged']],
+      skipped:['Sync order','Receipt email','Error handler']},
+    wf7:{branch:'day-2 follow-up, buyer replies, rep alerted',steps:[
+      ['Quote sent',null,'trigger received','HubSpot · Q-1048 sent'],
+      ['Plan cadence','Quote sent','make.schedule','day 2 · 5 · 10'],
+      ['Draft follow-up','Plan cadence','claude.draft','day-2 note'],
+      ['Send email','Draft follow-up','gmail.send','sent from rep'],
+      ['Reply?','Send email','router: Reply','route = replied'],
+      ['Update deal','Reply?','hubspot.note','reply logged'],
+      ['Alert rep','Update deal','slack.alert','owner pinged']],
+      skipped:['Queue next','Error handler']}
   };
 
   function nums(d){return (d.match(/-?[\d.]+/g)||[]).map(Number)}
@@ -212,7 +276,7 @@
 
     // controls
     var bar=document.createElement('div');bar.className='runbar';
-    bar.innerHTML='<button class="run-btn" type="button"><span class="ic">&#9654;</span> <span class="tx">Run simulation</span></button><span class="run-status mono">Synthetic sandbox run · watch each step light up</span>';
+    bar.innerHTML='<button class="run-btn" type="button"><span class="ic">&#9654;</span> <span class="tx">Run Simulation</span></button><span class="run-status mono">Synthetic sandbox run · watch each step light up</span>';
     var log=document.createElement('div');log.className='simlog';
     log.innerHTML='<div class="simlog-bar mono"><i></i><i></i><i></i><span>simulation.log · '+id+'</span><span class="st">idle</span></div><div class="simlog-body mono" aria-live="polite"></div>';
     var insp=document.createElement('div');insp.className='inspect';insp.hidden=true;insp.setAttribute('aria-live','polite');
@@ -252,7 +316,7 @@
     function run(){
       var sim=SIM[id];if(!sim)return;
       clearTimers();reset();running=true;
-      runBtn.classList.add('running');runBtn.querySelector('.tx').textContent='Stop simulation';runBtn.querySelector('.ic').innerHTML='&#9632;';
+      runBtn.classList.add('running');runBtn.querySelector('.tx').textContent='Stop Simulation';runBtn.querySelector('.ic').innerHTML='&#9632;';
       log.classList.add('open');logBody.innerHTML='';logState.textContent='running';
       status.innerHTML='Running branch: <b>'+esc(sim.branch)+'</b>';
       var steps=sim.steps.map(function(s){return {n:byKey(s[0]),from:s[1]?byKey(s[1]):null,op:s[2],detail:s[3]}});
@@ -277,14 +341,73 @@
         var p=document.createElement('p');p.className='done';p.innerHTML='<em>'+stamp(steps.length)+'</em> run complete · '+steps.length+' steps · branch: '+esc(sim.branch);
         logBody.appendChild(p);logState.textContent='complete';
         status.innerHTML='Last run: <b>'+esc(sim.branch)+'</b> · '+steps.length+' steps';
-        running=false;runBtn.classList.remove('running');runBtn.querySelector('.tx').textContent='Run simulation';runBtn.querySelector('.ic').innerHTML='&#9654;';
+        running=false;runBtn.classList.remove('running');runBtn.querySelector('.tx').textContent='Run Simulation';runBtn.querySelector('.ic').innerHTML='&#9654;';
       },gap*steps.length+200));
     }
     function stop(){
       clearTimers();running=false;reset();
-      runBtn.classList.remove('running');runBtn.querySelector('.tx').textContent='Run simulation';runBtn.querySelector('.ic').innerHTML='&#9654;';
+      runBtn.classList.remove('running');runBtn.querySelector('.tx').textContent='Run Simulation';runBtn.querySelector('.ic').innerHTML='&#9654;';
       logState.textContent='stopped';status.textContent='Simulation stopped';
     }
     runBtn.addEventListener('click',function(){if(running)stop();else run()});
   });
+
+  // one active diagram at a time; prev/next walk the cards the current filter leaves visible
+  var stageCards=Array.prototype.slice.call(document.querySelectorAll('.wf-card'));
+  var stagePanels=Array.prototype.slice.call(document.querySelectorAll('.stage-panel'));
+  var stageBadge=document.getElementById('stage-badge');
+  var stageTitle=document.getElementById('stage-title');
+  var stageCat=document.getElementById('stage-cat');
+  var stageOut=document.getElementById('stage-out');
+  function visibleStageCards(){
+    return stageCards.filter(function(c){return !c.classList.contains('hide')});
+  }
+  function stopRuns(){
+    document.querySelectorAll('.run-btn.running').forEach(function(b){b.click()});
+  }
+  function showWorkflow(id){
+    var current=document.querySelector('.stage-panel.is-on');
+    if(current&&current.id===id)return;
+    stopRuns();
+    var card=null;
+    stageCards.forEach(function(c){
+      var on=c.dataset.wf===id;
+      c.classList.toggle('active',on);
+      c.setAttribute('aria-pressed',on?'true':'false');
+      if(on)card=c;
+    });
+    stagePanels.forEach(function(p){
+      var on=p.id===id;
+      p.classList.toggle('is-on',on);
+      if(on)p.removeAttribute('hidden');
+      else p.setAttribute('hidden','');
+    });
+    if(!card||!stageBadge)return;
+    var n=stageCards.indexOf(card)+1;
+    stageBadge.textContent='Workflow '+n+' of 7';
+    stageTitle.textContent=card.dataset.title;
+    stageCat.textContent=card.dataset.catlabel+' · '+card.dataset.audience;
+    stageOut.textContent=card.dataset.outcome;
+  }
+  function syncStageFilter(){
+    var cur=document.querySelector('.wf-card.active');
+    if(cur&&cur.classList.contains('hide')){
+      var vis=visibleStageCards();
+      if(vis[0])showWorkflow(vis[0].dataset.wf);
+    }
+  }
+  stageCards.forEach(function(c){
+    c.addEventListener('click',function(){showWorkflow(c.dataset.wf)});
+  });
+  function stepWorkflow(dir){
+    var vis=visibleStageCards();
+    if(!vis.length)return;
+    var cur=document.querySelector('.wf-card.active');
+    var i=vis.indexOf(cur);
+    if(i<0)i=0;
+    showWorkflow(vis[(i+dir+vis.length)%vis.length].dataset.wf);
+  }
+  var prevBtn=document.querySelector('.stage-prev'),nextBtn=document.querySelector('.stage-next');
+  if(prevBtn)prevBtn.addEventListener('click',function(){stepWorkflow(-1)});
+  if(nextBtn)nextBtn.addEventListener('click',function(){stepWorkflow(1)});
 })();

@@ -8,9 +8,14 @@
 @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url('../assets/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2')}
 @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:swap;src:url('../assets/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2')}
 @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:700;font-display:swap;src:url('../assets/fonts/jetbrains-mono-latin-700-normal.woff2') format('woff2')}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:400;font-display:swap;src:url('../assets/fonts/ibm-plex-sans-arabic-400.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-089F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+0000-00FF}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:500;font-display:swap;src:url('../assets/fonts/ibm-plex-sans-arabic-500.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-089F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+0000-00FF}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:600;font-display:swap;src:url('../assets/fonts/ibm-plex-sans-arabic-600.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-089F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+0000-00FF}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:700;font-display:swap;src:url('../assets/fonts/ibm-plex-sans-arabic-700.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-089F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+0000-00FF}
 :root{--font-sans:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--font-display:'Space Grotesk', Inter, -apple-system, BlinkMacSystemFont, sans-serif;--font-mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;--bg:#000000;--bg2:#050505;--tx:#FFFFFF;--body:#A1A1AA;--mu:#71717A;--label:#D4D4D8;--line:rgba(255,255,255,.10);--line-h:rgba(255,255,255,.24);--card:#0A0A0C;--card2:#111114;--am:#F59E0B;--ok:#E4E4E7}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;color-scheme:dark;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:#000}
+html{scroll-behavior:smooth;color-scheme:dark;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:#000;scrollbar-width:none}
+html::-webkit-scrollbar{width:0;height:0}
 body{position:relative;font-synthesis:none;background:transparent;color:var(--tx);font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;font-size:16px;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 .mono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace}
 h1,h2,h3{font-family:'Space Grotesk', Inter, -apple-system, BlinkMacSystemFont, sans-serif;letter-spacing:-.02em;line-height:1.1;color:#FFFFFF}
@@ -78,10 +83,10 @@ h1 .grad{display:block;background:linear-gradient(180deg,#FFFFFF 0%,#A1A1AA 100%
 .chip:hover{border-color:var(--line-h);background:rgba(255,255,255,.06)}
 .chip.sm{padding:4px 11px 4px 4px;font-size:12.5px;border-radius:10px}.chip.sm .lg{width:20px;height:20px}
 .chip.mq{padding:8px 18px 8px 8px}.chip.mq .lg{width:28px;height:28px}
-.marq{overflow:hidden;border:0;background:transparent;padding:18px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.marq-track{display:flex;gap:14px;width:max-content;animation:mq 50s linear infinite}
+.marq{direction:ltr;overflow:hidden;border:0;background:transparent;padding:18px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marq-track{direction:ltr;display:flex;gap:14px;width:max-content;padding-right:14px;animation:mq 50s linear infinite}
 .marq:hover .marq-track{animation-play-state:paused}
-@keyframes mq{to{transform:translateX(-50%)}}
+@keyframes mq{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 .marq-track .chip{margin-right:0}
 
 /* sections */
@@ -346,8 +351,9 @@ body,main,.hero,.marq{background:transparent}
 header.nav,main,footer{position:relative;z-index:2}
 header.nav{position:sticky;z-index:50}
 .nav-in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:78px}
-.nav-in nav{grid-column:2;justify-self:center}
-.nav-in .nav-cta{grid-column:3;justify-self:end}
+.nav-in > nav{grid-column:2;justify-self:center}
+.nav-end{grid-column:3;justify-self:end;display:flex;align-items:center;gap:10px;min-width:0}
+.nav-in .nav-cta{justify-self:end}
 @media(prefers-reduced-motion:reduce){
   .nav nav a:hover,.nav nav a:focus-visible,.btn:hover,.btn:focus-visible,.btn.ghost:hover,.btn.ghost:focus-visible,.tab:hover,.tab:focus-visible,.run-btn:hover,.run-btn:focus-visible,.drawer-btn:hover,.drawer-btn:focus-visible{transform:none}
 }
@@ -483,13 +489,15 @@ header.nav{position:sticky;z-index:50}
 .guard-card p{font-size:13.5px;line-height:1.55}
 
 .faq{display:flex;flex-direction:column;gap:10px;max-width:860px}
-.faq details{background:#0A0A0C;border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:0 22px;transition:border-color .2s}
-.faq details[open]{border-color:rgba(255,255,255,.22)}
+.faq details{background:#0A0A0C;border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:0 22px;transition:border-color .4s ease}
+.faq details.is-open{border-color:rgba(255,255,255,.22)}
 .faq summary{cursor:pointer;list-style:none;position:relative;padding:18px 36px 18px 0;font:600 16.5px/1.35 'Space Grotesk', Inter, -apple-system, BlinkMacSystemFont, sans-serif;color:#FFFFFF}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"";position:absolute;right:4px;top:50%;width:8px;height:8px;border-right:1.5px solid #A1A1AA;border-bottom:1.5px solid #A1A1AA;transform:translateY(-70%) rotate(45deg);transition:transform .2s}
-.faq details[open] summary::after{transform:translateY(-20%) rotate(225deg)}
+.faq summary::after{content:"";position:absolute;right:4px;top:50%;width:8px;height:8px;border-right:1.5px solid #A1A1AA;border-bottom:1.5px solid #A1A1AA;transform:translateY(-70%) rotate(45deg);transition:transform .4s ease}
+.faq details.is-open summary::after{transform:translateY(-20%) rotate(225deg)}
 .faq summary:focus-visible{outline:2px solid rgba(255,255,255,.45);outline-offset:4px}
+.faq details > .faq-a{height:0;opacity:0;overflow:hidden;transition:height .4s ease,opacity .35s ease}
+.faq-a-in{min-height:0}
 .faq details p{color:#A1A1AA;font-size:15px;line-height:1.65;padding:0 36px 18px 0;max-width:740px}
 
 .foot .git .foot-links{
@@ -1095,4 +1103,140 @@ html{scroll-padding-top:92px}
 @media(prefers-reduced-motion:reduce){
   .c-float,.c-beam-pulse{animation:none}
   .c-beam-pulse{opacity:.45}
+}
+
+/* ================= Language switch (EN | عربي) ================= */
+.lang-switch{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 10px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.04);
+  font:600 12.5px/1 'IBM Plex Sans Arabic', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color:#A1A1AA;
+  flex:none;
+  white-space:nowrap;
+}
+.lang-switch a{color:#A1A1AA;padding:1px 1px;border-radius:6px}
+.lang-switch a[aria-current="page"]{color:#FFFFFF}
+.lang-switch .sep{color:#52525B;font-weight:400}
+.lang-switch a:hover,.lang-switch a:focus-visible{color:#FFFFFF}
+@media(max-width:900px){
+  .nav-end{gap:8px}
+  .lang-switch{padding:5px 8px;font-size:12px;gap:5px}
+}
+@media(max-width:420px){
+  .nav .wrap{padding-left:14px;padding-right:14px}
+  .nav-cta{padding:8px 10px;font-size:12.5px}
+}
+
+/* ================= Arabic RTL ================= */
+html[lang="ar"] body{
+  font-family:'IBM Plex Sans Arabic', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  line-height:1.65;
+}
+html[lang="ar"] body *{letter-spacing:0 !important}
+html[lang="ar"] [dir="ltr"]{unicode-bidi:isolate}
+html[lang="ar"] h1,
+html[lang="ar"] h2,
+html[lang="ar"] h3,
+html[lang="ar"] .hero-display,
+html[lang="ar"] .hero-sub,
+html[lang="ar"] .faq summary,
+html[lang="ar"] .sec-h h2,
+html[lang="ar"] .book-plan h2,
+html[lang="ar"] .who-main h2,
+html[lang="ar"] .git-copy h2,
+html[lang="ar"] .wf-card h3,
+html[lang="ar"] .wf-slot h3,
+html[lang="ar"] .book-step h3,
+html[lang="ar"] .svc h3,
+html[lang="ar"] .stage-id h3{
+  font-family:'IBM Plex Sans Arabic', 'Space Grotesk', Inter, sans-serif;
+  line-height:1.28;
+}
+html[lang="ar"] p,
+html[lang="ar"] .lead,
+html[lang="ar"] .cta-qual,
+html[lang="ar"] .trust-line,
+html[lang="ar"] .sec-h p,
+html[lang="ar"] .who-main p,
+html[lang="ar"] .svc p,
+html[lang="ar"] .wf-card-out,
+html[lang="ar"] .wf-card-aud,
+html[lang="ar"] .wf-slot p,
+html[lang="ar"] .stage-out,
+html[lang="ar"] .book-step p,
+html[lang="ar"] .book-sub,
+html[lang="ar"] .git-copy p,
+html[lang="ar"] .faq details p,
+html[lang="ar"] .faq-next,
+html[lang="ar"] .c-payoff,
+html[lang="ar"] .copy-r{
+  line-height:1.65;
+}
+html[lang="ar"] .btn,
+html[lang="ar"] button,
+html[lang="ar"] .nav .nav-links a,
+html[lang="ar"] .tab,
+html[lang="ar"] .chip,
+html[lang="ar"] .mono,
+html[lang="ar"] .c-core-label,
+html[lang="ar"] .run-btn,
+html[lang="ar"] .stage-prev,
+html[lang="ar"] .stage-next{
+  font-family:'IBM Plex Sans Arabic', Inter, sans-serif;
+}
+html[lang="ar"] .btn{line-height:1.45}
+html[lang="ar"] .hero-display{line-height:1.28}
+html[lang="ar"] .hero-subline,
+html[lang="ar"] .wf-card,
+html[lang="ar"] .wf-slot,
+html[lang="ar"] .stage-id,
+html[lang="ar"] .sec-h,
+html[lang="ar"] .who-main,
+html[lang="ar"] .git-copy,
+html[lang="ar"] .book-step,
+html[lang="ar"] .faq summary,
+html[lang="ar"] .faq details p,
+html[lang="ar"] .faq-next,
+html[lang="ar"] .svc{
+  text-align:start;
+}
+html[lang="ar"] .faq summary{padding:18px 0 18px 36px}
+html[lang="ar"] .faq summary::after{right:auto;left:4px}
+html[lang="ar"] .faq details p{padding:0 0 18px 36px}
+html[lang="ar"] .faq-next a{margin-left:0;margin-inline-start:6px}
+html[lang="ar"] #contact .book-plan{margin:0 0 28px}
+html[lang="ar"] .book-sub{margin:0 0 20px}
+html[lang="ar"] .c-core-label{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+  width:max-content;
+  max-width:92%;
+  white-space:nowrap;
+  text-align:center;
+  line-height:1.35;
+  font-family:'IBM Plex Sans Arabic', 'JetBrains Mono', sans-serif;
+}
+html[lang="ar"] .inspect{display:none !important}
+html[lang="ar"] .foot-meta{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:4px 10px;
+  margin-top:10px;
+  color:#71717A;
+  font-size:13px;
+  line-height:1.65;
+}
+html[lang="ar"] .foot-meta a{color:#A1A1AA;border-bottom:1px solid transparent}
+html[lang="ar"] .foot-meta a:hover,html[lang="ar"] .foot-meta a:focus-visible{color:#FFFFFF;border-bottom-color:rgba(255,255,255,.35)}
+@media(max-width:800px){
+  html[lang="ar"] .book-arrow .arr-h{display:none}
+  html[lang="ar"] .book-arrow .arr-v{display:inline}
 }

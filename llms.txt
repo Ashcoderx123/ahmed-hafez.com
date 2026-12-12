@@ -30,6 +30,7 @@ Systems are built with native no-code tools so the client owns every workflow: Z
 ## Links
 
 - [Website](https://ahmed-hafez.com/)
+- [Arabic](https://ahmed-hafez.com/ar/)
 - [Free 30-Min Consultancy Call](https://calendly.com/meet-with-ahmed-hai/consultation-30mins-en)
 - [Email](mailto:ahmedhafez@hai-automate.com)
 - [LinkedIn](https://www.linkedin.com/in/ahmedsherifhafez)

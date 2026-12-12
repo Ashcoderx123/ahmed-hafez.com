@@ -788,3 +788,264 @@ html{scroll-padding-top:92px}
   .marq .chip.mq:hover,.wf-card:hover,.stage-prev:hover,.stage-next:hover{transform:none}
   .stage-panel.wf.is-on,.wf-card.enter{animation:none}
 }
+
+/* ================= Tools → AI Core → Systems constellation ================= */
+.c-panel{min-width:0;max-width:100%}
+.c-stage{
+  position:relative;
+  width:100%;
+  aspect-ratio:1200 / 560;
+  border-radius:22px;
+  border:1px solid rgba(255,255,255,.10);
+  background:
+    radial-gradient(380px 200px at 50% 47%, rgba(90,170,255,.16), transparent 72%),
+    radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+    linear-gradient(180deg,#07080c 0%,#050506 100%);
+  background-size:auto,22px 22px,auto;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 24px 60px -36px rgba(0,0,0,.9);
+  overflow:hidden;
+}
+.c-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.c-svg-m{display:none}
+.c-beam{fill:none;stroke-linecap:round}
+.c-beam-soft{stroke:rgba(120,190,255,.22);stroke-width:6}
+.c-beam-line{stroke:rgba(198,228,255,.5);stroke-width:1.35}
+.c-beam-pulse{
+  stroke:#f4fbff;
+  stroke-width:2.15;
+  stroke-dasharray:22 96;
+  animation:c-flow 2.45s linear infinite;
+  filter:drop-shadow(0 0 3px rgba(210,245,255,.95));
+}
+@keyframes c-flow{to{stroke-dashoffset:-118}}
+.c-stage.has-focus .c-beam-soft{opacity:.05}
+.c-stage.has-focus .c-beam-line{opacity:.1}
+.c-stage.has-focus .c-beam-pulse{opacity:.04}
+.c-stage.has-focus .c-beam-soft.hot{opacity:1;stroke:rgba(112,198,255,.8);stroke-width:8}
+.c-stage.has-focus .c-beam-line.hot{opacity:1;stroke:#e9f8ff;stroke-width:2}
+.c-stage.has-focus .c-beam-pulse.hot{
+  opacity:1;
+  stroke:#fff;
+  stroke-width:2.5;
+  animation-duration:.72s;
+  filter:drop-shadow(0 0 5px rgba(190,240,255,1));
+}
+.c-stage.has-focus .c-hubglow{opacity:1}
+.c-hubglow{opacity:.85}
+.c-cluster{position:absolute;inset:0;z-index:2;pointer-events:none}
+.c-float{
+  position:absolute;
+  z-index:2;
+  pointer-events:auto;
+  transform:translate(-50%,-50%);
+  animation:c-float var(--c-dur,6.8s) ease-in-out infinite;
+  animation-delay:var(--c-delay,0s);
+}
+@keyframes c-float{
+  0%,100%{transform:translate(-50%,-50%) translateY(0)}
+  50%{transform:translate(-50%,-50%) translateY(-6px)}
+}
+.c-tile{
+  appearance:none;
+  -webkit-appearance:none;
+  display:block;
+  width:56px;
+  height:56px;
+  padding:4px;
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,.92);
+  background:#FFFFFF;
+  box-shadow:0 10px 22px -14px rgba(0,0,0,.95),0 2px 8px rgba(0,0,0,.35);
+  cursor:pointer;
+  position:relative;
+  transition:transform .22s ease,box-shadow .22s ease,opacity .25s ease,filter .25s ease;
+}
+.c-tile svg{display:block;width:100%;height:100%;border-radius:12px}
+.c-tile:hover,.c-tile:focus-visible{
+  transform:translateY(-4px);
+  box-shadow:0 16px 28px -12px rgba(0,0,0,.9),0 0 0 1px #fff,0 0 18px rgba(160,220,255,.55);
+  outline:none;
+}
+.c-tile:focus-visible{box-shadow:0 0 0 2px #050506,0 0 0 4px rgba(180,230,255,.9),0 12px 24px -12px rgba(0,0,0,.9)}
+.c-stage.has-focus .c-tile.dim{opacity:.32;filter:grayscale(.4) brightness(.78)}
+.c-stage.has-focus .c-tile.lit{opacity:1;filter:none}
+.c-stage.has-focus .c-tile.lit[data-side="left"],
+.c-stage.has-focus .c-tile.lit[data-side="right"]{
+  box-shadow:0 12px 24px -12px rgba(0,0,0,.9),0 0 0 1px #fff,0 0 0 4px rgba(120,200,255,.34),0 0 18px rgba(140,220,255,.6);
+  transform:translateY(-3px);
+}
+.c-stage.has-focus .c-tile.is-source{
+  box-shadow:0 16px 30px -10px rgba(0,0,0,.95),0 0 0 1px #fff,0 0 0 5px rgba(170,230,255,.72),0 0 26px rgba(190,240,255,.95);
+  transform:translateY(-5px);
+}
+.c-core{
+  position:absolute;
+  left:50%;
+  top:46.964%;
+  width:128px;
+  height:128px;
+  transform:translate(-50%,-50%);
+  z-index:5;
+}
+.c-hub{
+  width:128px;
+  height:128px;
+  border-radius:28px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  padding:14px;
+  background:linear-gradient(165deg,rgba(24,28,40,.96),rgba(6,8,12,.96));
+  border:1px solid rgba(150,210,255,.48);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.05),
+    0 0 28px rgba(70,160,255,.38),
+    0 0 72px rgba(40,120,255,.18),
+    inset 0 1px 0 rgba(255,255,255,.16);
+  transition:box-shadow .25s ease,border-color .25s ease;
+}
+.c-stage.has-focus .c-hub{
+  border-color:rgba(198,236,255,.85);
+  box-shadow:
+    0 0 0 1px rgba(210,240,255,.35),
+    0 0 36px rgba(90,185,255,.62),
+    0 0 90px rgba(60,150,255,.28),
+    inset 0 1px 0 rgba(255,255,255,.22);
+}
+.c-ai{width:46px;height:46px;padding:3px;border-radius:13px}
+.c-ai svg{border-radius:10px}
+.c-core-label{
+  position:absolute;
+  left:50%;
+  top:calc(100% + 10px);
+  transform:translateX(-50%);
+  margin:0;
+  white-space:nowrap;
+  font:500 10.5px/1 'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  letter-spacing:.14em;
+  color:rgba(226,236,248,.86);
+  text-shadow:0 0 12px rgba(120,190,255,.4);
+}
+.c-tip{
+  position:fixed;
+  z-index:80;
+  transform:translate(-50%,-100%);
+  padding:4px 8px;
+  border-radius:7px;
+  background:rgba(8,8,10,.94);
+  border:1px solid rgba(255,255,255,.18);
+  color:#FFFFFF;
+  font:500 11px/1.2 'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  letter-spacing:.04em;
+  white-space:nowrap;
+  pointer-events:none;
+  box-shadow:0 10px 24px -14px rgba(0,0,0,.95);
+}
+.c-tip.is-below{transform:translate(-50%,0)}
+.c-tip[hidden]{display:none}
+.c-bar{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-top:14px;
+  min-width:0;
+  max-width:100%;
+  padding:11px 12px 11px 16px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(10,10,12,.78);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+  transition:border-color .25s ease,box-shadow .25s ease;
+}
+.c-bar.is-on{
+  border-color:rgba(150,210,255,.48);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 24px rgba(80,160,255,.16);
+}
+.c-payoff{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex:1;
+  min-width:0;
+  margin:0;
+  color:#A1A1AA;
+  font-size:14.5px;
+  line-height:1.35;
+}
+.c-payoff::before{
+  content:"";
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  flex:none;
+  background:#71717A;
+}
+.c-bar.is-on .c-payoff{color:#FFFFFF}
+.c-bar.is-on .c-payoff::before{background:#7EE7FF;box-shadow:0 0 10px rgba(126,231,255,.95)}
+.c-payoff-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c-reset{
+  appearance:none;
+  -webkit-appearance:none;
+  flex:none;
+  border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.04);
+  color:#E4E4E7;
+  font:500 11px/1 'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  padding:7px 11px;
+  border-radius:999px;
+  cursor:pointer;
+}
+.c-reset:hover,.c-reset:focus-visible{color:#FFFFFF;border-color:rgba(255,255,255,.45);outline:none}
+@media(max-width:980px){
+  .c-stage{
+    aspect-ratio:auto;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:2px;
+    padding:16px 8px 14px;
+    overflow:hidden;
+  }
+  .c-svg-desk{display:none}
+  .c-svg-m{display:block;position:relative;inset:auto;width:258px;height:78px;max-width:100%}
+  .c-cluster{
+    position:relative;
+    inset:auto;
+    display:grid;
+    grid-template-columns:repeat(4,54px);
+    gap:12px 14px;
+    width:258px;
+    max-width:100%;
+    pointer-events:auto;
+    z-index:auto;
+  }
+  .c-float{position:static;animation:none;transform:none;left:auto;top:auto;z-index:auto}
+  .c-tile{width:54px;height:54px;border-radius:15px}
+  .c-hub .c-ai{width:46px;height:46px}
+  .c-core{
+    position:relative;
+    left:auto;
+    top:auto;
+    width:auto;
+    height:auto;
+    max-width:100%;
+    min-width:0;
+    transform:none;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    margin:2px 0 0;
+  }
+  .c-hub{flex:none}
+  .c-core-label{position:static;transform:none;margin:8px 0 2px;max-width:100%}
+  .c-payoff{font-size:13.5px}
+  .c-payoff-text{white-space:normal}
+  .c-bar{border-radius:16px;align-items:flex-start}
+  .c-reset{margin-top:1px}
+}
+@media(prefers-reduced-motion:reduce){
+  .c-float,.c-beam-pulse{animation:none}
+  .c-beam-pulse{opacity:.45}
+}

@@ -1,5 +1,5 @@
 (function () {
-  var canvas = document.getElementById('lunar');
+  var canvas = document.getElementById('lunar-arch-canvas');
   if (!canvas || !canvas.getContext) return;
   var ctx = canvas.getContext('2d', { alpha: true });
   if (!ctx) return;
@@ -62,48 +62,27 @@
     buildStars();
   }
 
-  function scene() {
-    var isMobile = w <= 768;
+  function draw(now) {
+    var isMobile = w < 768;
+    var curX = reduce ? 0 : pointer.x - 0.5;
+    var curY = reduce ? 0 : pointer.y - 0.5;
     var R = isMobile ? w * 1.18 : Math.max(w * 0.76, 1080);
     var peakBase = isMobile ? h * 0.57 : h * 0.55;
-    var drift = reduce ? 0 : Math.min(scrollY * 0.18, h * 0.28);
-    var px = reduce ? 0 : (pointer.x - 0.5) * (isMobile ? 8 : 14);
-    var py = reduce ? 0 : (pointer.y - 0.5) * (isMobile ? 5 : 8);
-    var peakY = peakBase + drift + py;
-    return {
-      isMobile: isMobile,
-      R: R,
-      cx: w / 2 + px,
-      cy: peakY + R,
-      peakY: peakY,
-      px: px
-    };
-  }
+    var scrollShift = reduce ? 0 : Math.min(scrollY * 0.18, h * 0.28);
+    var cx = w * 0.5 + curX * (isMobile ? 10 : 24);
+    var peakY = peakBase + scrollShift + curY * (isMobile ? 6 : 12);
+    var cy = peakY + R;
 
-  function upperAngle(x, cx, cy, radius) {
-    var dx = x - cx;
-    var inside = Math.max(0, radius * radius - dx * dx);
-    var y = cy - Math.sqrt(inside);
-    return Math.atan2(y - cy, dx);
-  }
-
-  function traceUpper(cx, cy, radius) {
-    var x0 = Math.max(-8, cx - radius);
-    var x1 = Math.min(w + 8, cx + radius);
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius, upperAngle(x0, cx, cy, radius), upperAngle(x1, cx, cy, radius), true);
-  }
-
-  function draw(now) {
-    var s = scene();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
 
-    var starX = reduce ? 0 : (pointer.x - 0.5) * 22;
-    var starY = reduce ? 0 : (pointer.y - 0.5) * 12 - Math.min(scrollY * 0.04, 24);
+    var starX = curX * (isMobile ? 16 : 28);
+    var starY = curY * (isMobile ? 8 : 14) - scrollShift * 0.12;
     for (var i = 0; i < stars.length; i++) {
       var st = stars[i];
-      var tw = reduce || s.isMobile ? 1 : 0.62 + 0.38 * Math.sin(now * 0.001 * st.sp + st.tw);
+      var tw = reduce || isMobile ? 1 : 0.62 + 0.38 * Math.sin(now * 0.001 * st.sp + st.tw);
       ctx.globalAlpha = st.a * tw;
       ctx.fillStyle = '#e2e8f0';
       ctx.beginPath();
@@ -112,57 +91,64 @@
     }
     ctx.globalAlpha = 1;
 
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(236,242,252,0.28)';
-    ctx.lineWidth = s.isMobile ? 22 : 34;
-    traceUpper(s.cx, s.cy, s.R);
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(236,242,252,0.08)';
-    ctx.lineWidth = s.isMobile ? 48 : 72;
-    traceUpper(s.cx, s.cy, s.R);
-    ctx.stroke();
-    ctx.restore();
+    var glowCenterX = cx + curX * (isMobile ? 25 : 95);
+    var outerGlow = ctx.createRadialGradient(glowCenterX, peakY + 10, 4, cx, peakY + 10, isMobile ? w * 0.88 : w * 0.54);
+    outerGlow.addColorStop(0, 'rgba(236, 242, 252, 0.28)');
+    outerGlow.addColorStop(0.24, 'rgba(218, 228, 242, 0.13)');
+    outerGlow.addColorStop(0.55, 'rgba(200, 212, 228, 0.04)');
+    outerGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = outerGlow;
+    ctx.fillRect(0, 0, w, h);
 
-    var body = ctx.createRadialGradient(s.cx, s.cy, 0, s.cx, s.cy, s.R);
-    body.addColorStop(0, '#000000');
-    body.addColorStop(0.42, '#020204');
-    body.addColorStop(0.72, '#090b10');
-    body.addColorStop(0.9, 'rgba(220,230,246,0.18)');
-    body.addColorStop(1, 'rgba(220,230,246,0.18)');
-    ctx.fillStyle = body;
-    traceUpper(s.cx, s.cy, s.R);
-    ctx.lineTo(w + 20, h + 40);
-    ctx.lineTo(-20, h + 40);
-    ctx.closePath();
-    ctx.fill();
-
-    var far = s.isMobile ? 145 : 245;
-    var near = s.isMobile ? 68 : 115;
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineWidth = 1;
-    ctx.strokeStyle = 'rgba(255,255,255,0.038)';
-    traceUpper(s.cx + s.px * 0.35, s.cy, s.R + far);
-    ctx.stroke();
     ctx.strokeStyle = 'rgba(255,255,255,0.075)';
-    traceUpper(s.cx + s.px * 0.2, s.cy, s.R + near);
+    ctx.beginPath();
+    ctx.arc(cx, cy, R + (isMobile ? 68 : 115), Math.PI * 1.15, Math.PI * 1.85);
     ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.038)';
+    ctx.beginPath();
+    ctx.arc(cx, cy, R + (isMobile ? 145 : 245), Math.PI * 1.15, Math.PI * 1.85);
+    ctx.stroke();
+    ctx.restore();
 
-    var hx = clamp(reduce ? 0.5 : pointer.x, 0.04, 0.96);
-    var grad = ctx.createLinearGradient(0, 0, w, 0);
-    var edge = 'rgba(255,255,255,0.02)';
-    var peak = 'rgba(255,255,255,0.92)';
-    grad.addColorStop(0, edge);
-    grad.addColorStop(Math.max(0.001, hx - 0.34), 'rgba(255,255,255,0.08)');
-    grad.addColorStop(Math.max(0.002, hx - 0.12), 'rgba(255,255,255,0.45)');
-    grad.addColorStop(hx, peak);
-    grad.addColorStop(Math.min(0.998, hx + 0.12), 'rgba(255,255,255,0.45)');
-    grad.addColorStop(Math.min(0.999, hx + 0.34), 'rgba(255,255,255,0.08)');
-    grad.addColorStop(1, edge);
-    ctx.strokeStyle = grad;
+    ctx.save();
+    ctx.shadowColor = 'rgba(235, 242, 255, 0.65)';
+    ctx.shadowBlur = isMobile ? 42 : 68;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = '#000000';
+    ctx.fill();
+    ctx.restore();
+
+    var interior = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, R);
+    interior.addColorStop(0, '#000000');
+    interior.addColorStop(0.72, '#020204');
+    interior.addColorStop(0.94, '#090b10');
+    interior.addColorStop(1, 'rgba(220, 230, 246, 0.18)');
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = interior;
+    ctx.fill();
+
+    var p = clamp(0.5 + curX * 0.22, 0.08, 0.92);
+    var rim = ctx.createLinearGradient(0, 0, w, 0);
+    rim.addColorStop(0, 'rgba(255,255,255,0.02)');
+    rim.addColorStop(Math.max(0.02, p - 0.3), 'rgba(255,255,255,0.08)');
+    rim.addColorStop(Math.max(0.04, p - 0.1), 'rgba(255,255,255,0.45)');
+    rim.addColorStop(p, 'rgba(255,255,255,0.92)');
+    rim.addColorStop(Math.min(0.96, p + 0.1), 'rgba(255,255,255,0.45)');
+    rim.addColorStop(Math.min(0.98, p + 0.3), 'rgba(255,255,255,0.08)');
+    rim.addColorStop(1, 'rgba(255,255,255,0.02)');
+    ctx.save();
+    ctx.shadowColor = 'rgba(255,255,255,0.9)';
+    ctx.shadowBlur = 16;
     ctx.lineWidth = 1.8;
-    traceUpper(s.cx, s.cy, s.R);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = rim;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, Math.PI * 1.08, Math.PI * 1.92);
     ctx.stroke();
     ctx.restore();
   }

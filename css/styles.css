@@ -541,18 +541,20 @@ html{scroll-padding-top:92px}
 .about-photo{display:flex;align-items:center;justify-content:center;min-width:0;padding:8px 8px 8px 0}
 .about-photo picture{display:block;width:280px;max-width:100%}
 .about-photo img{display:block;width:100%;height:auto;object-fit:contain}
-.foot-card.git{grid-template-columns:minmax(0,1fr) auto;align-items:center}
-.git-mark{display:flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none;padding:48px 64px 48px 20px}
-.git-mark img{width:230px;max-width:100%;height:auto;display:block;background:transparent;border:0;box-shadow:none}
+.foot-card.git{grid-template-columns:1.35fr 1fr;gap:48px;padding:48px;align-items:center}
+.foot-card.git .git-copy{padding:0}
+.git-mark{width:100%;display:flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none;padding:0}
+.git-mark img{width:240px;max-width:100%;height:auto;display:block;background:transparent;border:0;box-shadow:none}
 @media(max-width:1000px){
-  .foot-card.git{grid-template-columns:1fr}
-  .git-mark{padding:8px 24px 36px}
+  .foot-card.git{grid-template-columns:1fr;gap:32px;padding:36px 28px}
+  .git-mark{padding:8px 0 4px}
   .about-photo{padding:8px 0 0}
 }
 @media(max-width:768px){
   .hero-id{width:100%}
   .hero-photo{width:240px;max-width:100%}
   .about-photo picture{width:260px}
-  .git-mark{padding:4px 0 32px}
+  .foot-card.git{padding:32px 24px}
+  .git-mark{padding:8px 0 4px}
   .git-mark img{width:170px}
 }

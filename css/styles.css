@@ -504,7 +504,22 @@ header.nav{position:sticky;z-index:50}
 .foot .cta-qual{margin:12px 0 0;padding:0;max-width:480px;color:#A1A1AA;font-size:14px;line-height:1.5}
 .foot-contacts{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;margin-top:16px}
 
-#services,#process,#workflows,#about,#faq{scroll-margin-top:92px}
+#services,#workflows,#about,#faq,#contact{scroll-margin-top:92px}
+
+.book-steps{display:flex;align-items:stretch;gap:10px;margin:28px 0 0;min-width:0}
+.book-step.tile{flex:1;min-width:0;overflow:visible;padding:18px 16px 18px;gap:8px}
+.book-step h3{font-size:16.5px;line-height:1.25;margin:0}
+.book-step p{margin:0;color:#A1A1AA;font-size:14px;line-height:1.45}
+.book-num{font-size:12px;letter-spacing:.12em;color:#D4D4D8}
+.book-arrow{display:flex;align-items:center;justify-content:center;flex:none;color:#E4E4E7;font-size:22px;line-height:1}
+.arr-v{display:none}
+@media(max-width:800px){
+  .book-steps{flex-direction:column;align-items:stretch;gap:0}
+  .book-step{width:100%}
+  .book-arrow{padding:8px 0}
+  .arr-h{display:none}
+  .arr-v{display:inline}
+}
 html{scroll-padding-top:92px}
 
 @media(max-width:1000px){

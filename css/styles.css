@@ -376,8 +376,24 @@ body.modal-open{overflow:hidden}
   .git-circle{width:250px;height:250px;margin-right:0}
 }
 
-/* lunar layer sits on the obsidian canvas; content stays above it */
-#lunar{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;background:transparent}
+/* lunar eclipse sits on the obsidian canvas; hero content stays above it */
+#lunar{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden}
+.lunar-stars{position:absolute;inset:0;width:100%;height:100%;display:block}
+.eclipse-rig{position:absolute;left:38%;top:300px;width:0;height:0;will-change:transform}
+.orbit,.eclipse{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
+.eclipse-rig::before{content:"";position:absolute;left:0;top:0;width:980px;height:980px;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(226,232,240,.075) 0%,rgba(226,232,240,.028) 34%,transparent 68%);pointer-events:none}
+.orbit.o1{width:800px;height:800px;border:1px solid rgba(255,255,255,.055)}
+.orbit.o2{width:1180px;height:1180px;border:1px solid rgba(255,255,255,.035)}
+.orbit.o3{width:1560px;height:1560px;border:1px solid rgba(255,255,255,.022)}
+.eclipse{width:450px;height:450px;border:1.5px solid rgba(255,255,255,.34);box-shadow:0 0 110px rgba(226,232,240,.20),0 0 32px rgba(255,255,255,.12),inset 0 0 80px rgba(226,232,240,.08);background:radial-gradient(circle at 50% 50%,#030305 66%,rgba(226,232,240,.10) 100%)}
+@media(max-width:800px){
+  .eclipse-rig{left:50%;top:188px}
+  .eclipse-rig::before{width:520px;height:520px}
+  .orbit.o1{width:430px;height:430px}
+  .orbit.o2{width:640px;height:640px}
+  .orbit.o3{width:860px;height:860px}
+  .eclipse{width:230px;height:230px;box-shadow:0 0 64px rgba(226,232,240,.18),0 0 20px rgba(255,255,255,.10),inset 0 0 46px rgba(226,232,240,.08)}
+}
 main,footer{position:relative;z-index:1}
 .wf,.wf-list,.canvas,main,.sec,.wrap,.hero{min-width:0}
 .canvas{max-width:100%}

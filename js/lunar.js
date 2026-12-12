@@ -15,7 +15,7 @@
   var h = 0;
   var stars = [];
   var moon = null;
-  var anchor = { x: 0, y: 0, r: 160 };
+  var photoBox = null;
   var scrollP = 0;
   var ambient = 0;
   var lastDraw = 0;
@@ -166,17 +166,19 @@
     stars = list;
   }
 
-  function measure() {
+  function measurePhoto() {
     var photo = document.querySelector('.hero-photo');
     if (!photo) {
-      anchor = { x: w * 0.78, y: Math.min(h * 0.42, 380), r: Math.min(w, h) * 0.18 };
+      photoBox = null;
       return;
     }
     var rect = photo.getBoundingClientRect();
-    anchor = {
-      x: rect.left + rect.width / 2,
-      y: rect.top + window.scrollY + rect.height / 2,
-      r: rect.width / 2
+    photoBox = {
+      cx: rect.left + rect.width / 2,
+      cy: rect.top + rect.height / 2,
+      r: rect.width / 2,
+      top: rect.top,
+      bottom: rect.bottom
     };
   }
 
@@ -192,13 +194,14 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!moon) moon = buildMoon(coarse ? 480 : 640);
     buildStars();
-    measure();
+    measurePhoto();
     readScroll();
   }
 
   function readScroll() {
     var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     scrollP = clamp(window.scrollY / max, 0, 1);
+    measurePhoto();
   }
 
   function draw(now) {
@@ -210,14 +213,25 @@
     var driftX = reduce ? 0 : (pointer.x - 0.62) * (coarse ? 10 : 22) + breathe * (coarse ? 5 : 2);
     var driftY = reduce ? 0 : (pointer.y - 0.38) * (coarse ? 8 : 16);
 
-    var restX = w * (coarse ? 0.8 : 0.84);
-    var restY = h * (coarse ? 0.16 : 0.2);
     var ease = scrollP * scrollP * (3 - 2 * scrollP);
-    var arc = reduce ? 0 : Math.sin(scrollP * Math.PI) * (coarse ? 16 : 34);
-    var mx = anchor.x + (restX - anchor.x) * ease + driftX;
-    var my = anchor.y + (restY - anchor.y) * ease + arc + driftY;
-    var radius = Math.min(anchor.r * (coarse ? 1.18 : 1.22), Math.min(w, h) * (coarse ? 0.48 : 0.36));
-    if (radius < 48) radius = 48;
+    var arc = reduce ? 0 : Math.sin(scrollP * Math.PI) * (coarse ? 18 : 28);
+    var radius = clamp(Math.min(w, h) * (coarse ? 0.2 : 0.23), 88, coarse ? 140 : 210);
+    var startX = w + (coarse ? 28 : 64);
+    var startY = coarse ? h * -0.02 : h * 0.02;
+    var endX = w * (coarse ? 0.08 : 0.1);
+    var endY = h * 0.74;
+    var mx = startX + (endX - startX) * ease + driftX;
+    var my = startY + (endY - startY) * ease + arc + driftY;
+    if (photoBox && photoBox.bottom > -80 && photoBox.top < h + 80) {
+      var dx = mx - photoBox.cx;
+      var dy = my - photoBox.cy;
+      var dist = Math.hypot(dx, dy) || 1;
+      var minDist = photoBox.r + radius + 72;
+      if (dist < minDist) {
+        mx = photoBox.cx + (dx / dist) * minDist;
+        my = photoBox.cy + (dy / dist) * minDist;
+      }
+    }
 
     for (var i = 0; i < stars.length; i++) {
       var s = stars[i];
@@ -230,15 +244,18 @@
     }
     ctx.globalAlpha = 1;
 
-    var glowR = radius * 1.28;
-    var glow = ctx.createRadialGradient(mx, my, radius * 0.9, mx, my, glowR);
-    glow.addColorStop(0, 'rgba(244,244,245,0.09)');
-    glow.addColorStop(0.55, 'rgba(210,210,216,0.03)');
+    ctx.save();
+    ctx.globalAlpha = coarse ? 0.32 : 0.38;
+    var glowR = radius * 1.16;
+    var glow = ctx.createRadialGradient(mx, my, radius * 0.86, mx, my, glowR);
+    glow.addColorStop(0, 'rgba(228,228,231,0.22)');
+    glow.addColorStop(0.6, 'rgba(180,180,186,0.06)');
     glow.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = glow;
     ctx.beginPath();
     ctx.arc(mx, my, glowR, 0, Math.PI * 2);
     ctx.fill();
+    ctx.globalAlpha = coarse ? 0.42 : 0.5;
 
     ctx.save();
     ctx.beginPath();
@@ -262,16 +279,11 @@
     ctx.restore();
 
     ctx.beginPath();
-    ctx.arc(mx, my, radius - 0.8, ang - 1.15, ang + 1.15);
-    ctx.strokeStyle = 'rgba(255,255,255,0.62)';
-    ctx.lineWidth = 1.35;
+    ctx.arc(mx, my, radius - 0.8, ang - 1.05, ang + 1.05);
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.lineWidth = 1.1;
     ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(mx, my, radius + 0.5, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
+    ctx.restore();
   }
 
   function frame(now) {

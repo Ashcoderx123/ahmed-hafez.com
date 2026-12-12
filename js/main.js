@@ -1,7 +1,7 @@
 (function(){
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // header: soft blur only after scroll, never a divider line
+  // header: frosted bar, slightly deeper once the page scrolls
   var nav=document.querySelector('.nav');
   function onScroll(){nav.classList.toggle('scrolled',window.scrollY>8)}
   window.addEventListener('scroll',onScroll,{passive:true});onScroll();
@@ -287,49 +287,4 @@
     }
     runBtn.addEventListener('click',function(){if(running)stop();else run()});
   });
-})();
-
-// ---------- booking modal ----------
-(function(){
-  var modal=document.getElementById('bookModal');if(!modal)return;
-  var form=document.getElementById('bookForm'),ok=document.getElementById('bookOk'),okMsg=document.getElementById('okMsg');
-  var lastFocus=null;
-  function open(){
-    lastFocus=document.activeElement;form.hidden=false;ok.hidden=true;
-    modal.hidden=false;modal.setAttribute('aria-hidden','false');
-    void modal.offsetWidth;modal.classList.add('open');document.body.classList.add('modal-open');
-    setTimeout(function(){var f=form.querySelector('input');if(f)f.focus()},60);
-  }
-  function close(){
-    modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.classList.remove('modal-open');
-    setTimeout(function(){if(!modal.classList.contains('open'))modal.hidden=true},230);
-    if(lastFocus&&lastFocus.focus)lastFocus.focus();
-  }
-  document.querySelectorAll('[data-book]').forEach(function(b){b.addEventListener('click',open)});
-  modal.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',close)});
-  document.addEventListener('keydown',function(e){
-    if(e.key==='Escape'&&modal.classList.contains('open')){close();return}
-    if(e.key==='Tab'&&modal.classList.contains('open')){
-      var f=Array.prototype.slice.call(modal.querySelectorAll('button:not([hidden]),input,textarea')).filter(function(x){return x.offsetParent!==null});
-      if(!f.length)return;var first=f[0],last=f[f.length-1];
-      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
-      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
-    }
-  });
-  function setErr(el,msg){var w=el.closest('.fld');w.classList.toggle('bad',!!msg);w.querySelector('.fld-err').textContent=msg||''}
-  form.addEventListener('submit',function(e){
-    e.preventDefault();
-    var n=form.name,em=form.email,co=form.company,g=form.goal,good=true,first=null;
-    function chk(el,cond,msg){if(!cond){setErr(el,msg);good=false;if(!first)first=el}else setErr(el,'')}
-    chk(n,n.value.trim().length>=2,'Please enter your name.');
-    chk(em,/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em.value.trim()),'Please enter a valid email address.');
-    chk(co,co.value.trim().length>=2,'Please enter your company name.');
-    chk(g,g.value.trim().length>=10,'Tell me a little more (at least a short sentence).');
-    if(!good){first.focus();return}
-    okMsg.textContent='Thanks '+n.value.trim().split(/\s+/)[0]+'. I will reply to '+em.value.trim()+' within one business day to confirm a time for your free 30-minute call.';
-    form.hidden=true;ok.hidden=false;form.reset();
-    ['name','email','company','goal'].forEach(function(k){setErr(form[k],'')});
-    var cb=ok.querySelector('button');if(cb)cb.focus();
-  });
-  form.querySelectorAll('input,textarea').forEach(function(el){el.addEventListener('input',function(){setErr(el,'')})});
 })();

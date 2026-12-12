@@ -83,10 +83,10 @@ h1 .grad{display:block;background:linear-gradient(180deg,#FFFFFF 0%,#A1A1AA 100%
 .chip:hover{border-color:var(--line-h);background:rgba(255,255,255,.06)}
 .chip.sm{padding:4px 11px 4px 4px;font-size:12.5px;border-radius:10px}.chip.sm .lg{width:20px;height:20px}
 .chip.mq{padding:8px 18px 8px 8px}.chip.mq .lg{width:28px;height:28px}
-.marq{overflow:hidden;border:0;background:transparent;padding:18px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.marq-track{display:flex;gap:14px;width:max-content;animation:mq 50s linear infinite}
+.marq{direction:ltr;overflow:hidden;border:0;background:transparent;padding:18px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marq-track{direction:ltr;display:flex;gap:14px;width:max-content;padding-right:14px;animation:mq 50s linear infinite}
 .marq:hover .marq-track{animation-play-state:paused}
-@keyframes mq{to{transform:translateX(-50%)}}
+@keyframes mq{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 .marq-track .chip{margin-right:0}
 
 /* sections */
@@ -489,13 +489,15 @@ header.nav{position:sticky;z-index:50}
 .guard-card p{font-size:13.5px;line-height:1.55}
 
 .faq{display:flex;flex-direction:column;gap:10px;max-width:860px}
-.faq details{background:#0A0A0C;border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:0 22px;transition:border-color .2s}
-.faq details[open]{border-color:rgba(255,255,255,.22)}
+.faq details{background:#0A0A0C;border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:0 22px;transition:border-color .4s ease}
+.faq details.is-open{border-color:rgba(255,255,255,.22)}
 .faq summary{cursor:pointer;list-style:none;position:relative;padding:18px 36px 18px 0;font:600 16.5px/1.35 'Space Grotesk', Inter, -apple-system, BlinkMacSystemFont, sans-serif;color:#FFFFFF}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"";position:absolute;right:4px;top:50%;width:8px;height:8px;border-right:1.5px solid #A1A1AA;border-bottom:1.5px solid #A1A1AA;transform:translateY(-70%) rotate(45deg);transition:transform .2s}
-.faq details[open] summary::after{transform:translateY(-20%) rotate(225deg)}
+.faq summary::after{content:"";position:absolute;right:4px;top:50%;width:8px;height:8px;border-right:1.5px solid #A1A1AA;border-bottom:1.5px solid #A1A1AA;transform:translateY(-70%) rotate(45deg);transition:transform .4s ease}
+.faq details.is-open summary::after{transform:translateY(-20%) rotate(225deg)}
 .faq summary:focus-visible{outline:2px solid rgba(255,255,255,.45);outline-offset:4px}
+.faq details > .faq-a{height:0;opacity:0;overflow:hidden;transition:height .4s ease,opacity .35s ease}
+.faq-a-in{min-height:0}
 .faq details p{color:#A1A1AA;font-size:15px;line-height:1.65;padding:0 36px 18px 0;max-width:740px}
 
 .foot .git .foot-links{

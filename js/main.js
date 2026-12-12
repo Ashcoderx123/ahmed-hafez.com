@@ -586,3 +586,73 @@
     apply(null);
   })();
 
+  // FAQs: one open at a time. Height/opacity run on a CSS transition.
+  (function(){
+    var items=document.querySelectorAll('.faq details');
+    if(!items.length)return;
+    function bodyOf(d){return d.querySelector('.faq-a')}
+    function onEnd(body, id, fn){
+      function handler(ev){
+        if(ev.propertyName!=='height'||ev.target!==body)return;
+        if(body._faq!==id)return;
+        body.removeEventListener('transitionend', handler);
+        fn();
+      }
+      body.addEventListener('transitionend', handler);
+    }
+    function expand(d){
+      var body=bodyOf(d);
+      if(!body)return;
+      var id=++body._seq||(body._seq=1);
+      body._faq=id;
+      d.open=true;
+      d.classList.add('is-open');
+      var from=body.getBoundingClientRect().height;
+      body.style.height='auto';
+      var end=body.getBoundingClientRect().height;
+      body.style.height=from+'px';
+      body.style.opacity='0';
+      void body.offsetWidth;
+      onEnd(body, id, function(){
+        if(!d.classList.contains('is-open'))return;
+        body.style.height='auto';
+      });
+      body.style.height=end+'px';
+      body.style.opacity='1';
+    }
+    function collapse(d){
+      var body=bodyOf(d);
+      if(!body)return;
+      var id=++body._seq||(body._seq=1);
+      body._faq=id;
+      d.classList.remove('is-open');
+      var from=body.getBoundingClientRect().height;
+      body.style.height=from+'px';
+      body.style.opacity=from?'1':'0';
+      void body.offsetWidth;
+      onEnd(body, id, function(){
+        if(d.classList.contains('is-open'))return;
+        d.open=false;
+        body.style.height='';
+        body.style.opacity='';
+      });
+      body.style.height='0px';
+      body.style.opacity='0';
+    }
+    items.forEach(function(d){
+      var summary=d.querySelector('summary');
+      if(!summary)return;
+      if(d.open)d.classList.add('is-open');
+      summary.addEventListener('click',function(e){
+        e.preventDefault();
+        var opening=!d.classList.contains('is-open');
+        if(opening){
+          items.forEach(function(o){if(o!==d&&o.classList.contains('is-open'))collapse(o)});
+          expand(d);
+        }else{
+          collapse(d);
+        }
+      });
+    });
+  })();
+

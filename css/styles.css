@@ -1248,29 +1248,31 @@ html[lang="ar"] .foot-meta a:hover,html[lang="ar"] .foot-meta a:focus-visible{co
 .who-head,.git-head{min-width:0}
 @media(max-width:1000px) and (min-width:680px){
   .hero{
-    grid-template-columns:minmax(0,1.25fr) minmax(0,0.75fr);
+    --portrait:clamp(240px,31vw,370px);
+    grid-template-columns:minmax(0,1fr) var(--portrait);
     gap:clamp(20px,3vw,36px);
     align-items:center;
     padding-top:36px;
     padding-bottom:28px;
   }
   .hero-l,.hero-id,.who-main,.about-photo,.git-copy,.git-mark{min-width:0}
-  .hero-id{order:0;width:auto;justify-self:center;align-self:center}
+  .hero-id{order:0;width:100%;justify-self:stretch;align-self:center}
   .hero-photo{
-    width:clamp(180px,24vw,350px);
+    width:100%;
     max-width:100%;
   }
   .hero-cta{align-items:stretch;min-width:0}
   .hero-cta-row{flex-direction:column;align-items:stretch;width:100%;gap:12px}
   .hero-cta-row .btn{white-space:normal;width:100%;justify-content:center;text-align:center}
   .who{
-    grid-template-columns:minmax(0,1.25fr) minmax(0,0.75fr);
+    --portrait:clamp(240px,31vw,370px);
+    grid-template-columns:minmax(0,1fr) var(--portrait);
     gap:clamp(20px,3vw,36px);
     align-items:center;
     padding:clamp(28px,4vw,40px);
   }
-  .about-photo{justify-content:center;align-self:center;padding:0}
-  .about-photo picture{width:clamp(180px,24vw,350px);max-width:100%}
+  .about-photo{width:100%;max-width:100%;justify-content:center;align-self:center;justify-self:stretch;padding:0}
+  .about-photo picture{width:100%;max-width:100%}
   .foot-card.git{
     grid-template-columns:minmax(0,1.25fr) minmax(0,0.75fr);
     align-items:center;
@@ -1285,7 +1287,7 @@ html[lang="ar"] .foot-meta a:hover,html[lang="ar"] .foot-meta a:focus-visible{co
 }
 @media(max-width:679px){
   .hero{
-    --side:clamp(96px,28vw,110px);
+    --side:clamp(132px,36vw,160px);
     display:grid;
     grid-template-columns:minmax(0,1fr) var(--side);
     column-gap:14px;
@@ -1304,7 +1306,7 @@ html[lang="ar"] .foot-meta a:hover,html[lang="ar"] .foot-meta a:focus-visible{co
   }
   .hero-display{font-size:clamp(28px,8vw,34px);line-height:1.08}
   .hero-subline{margin-top:8px;gap:6px}
-  .hero-sub{font-size:14.5px;line-height:1.35}
+  .hero-sub{font-size:14px;line-height:1.35}
   .hero-photo{
     grid-column:2;
     grid-row:1;
@@ -1333,7 +1335,7 @@ html[lang="ar"] .foot-meta a:hover,html[lang="ar"] .foot-meta a:focus-visible{co
   .hero-cta-row .btn{white-space:normal;width:100%;justify-content:center;text-align:center}
   .hero-cta .cta-qual,.trust-line{max-width:none}
   .who{
-    --side:clamp(96px,28vw,110px);
+    --side:clamp(132px,36vw,160px);
     grid-template-columns:minmax(0,1fr) var(--side);
     column-gap:14px;
     row-gap:14px;

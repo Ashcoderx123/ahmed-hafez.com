@@ -137,12 +137,12 @@
       'Error handler':['Make error handler route','Catches API errors. Resume, Break or retry up to 3 times','Logged error, safe retry or stop']
     },
     wf5:{
-      'Web inquiry':['Make custom webhook / web form','A new inquiry arrives from a clinic, travel, or service form','Name, email, service, preferred window'],
+      'Web inquiry':['Make custom webhook / web form','A new inquiry arrives from a web form','Name, email, service, preferred window'],
       'Qualify lead':['Claude prompt: inquiry qualification','Score intent and fit for the service before a slot is offered','Fit decision, intent, and language'],
       'Fit?':['Make Router: Fit','Route qualified inquiries to scheduling and everyone else to a polite decline','Branch decision: qualified vs not a fit'],
       'Decline email':['Gmail: send email','Filter: not a fit. Send a short, polite note and stop','Sent decline email'],
-      'Open slots':['Calendly: list availability','Filter: qualified. Read the next open times for the requested service','Open slot list'],
-      'Book slot':['Calendly: create booking','Hold the chosen time and mark it confirmed','Confirmed booking with time and host'],
+      'Open slots':['Booking page: list availability','Filter: qualified. Read the next open times for the requested service','Open slot list'],
+      'Book slot':['Booking page: create booking','Hold the chosen time and mark it confirmed','Confirmed booking with time and host'],
       'CRM record':['HubSpot: Create or update','Write the contact and a booking deal so the team can see the appointment','Contact and deal records'],
       'Timed emails':['Gmail: schedule emails','Queue a 24-hour reminder and a 2-hour reminder','Two scheduled reminder emails'],
       'Result':['Make Router: Result','After the appointment window, route kept visits and no-shows','Branch decision: kept vs no-show'],
@@ -217,8 +217,8 @@
       ['Web inquiry',null,'trigger received','web form · consultation'],
       ['Qualify lead','Web inquiry','claude.qualify','fit · book this week'],
       ['Fit?','Qualify lead','router: Fit','route = qualified'],
-      ['Open slots','Fit?','calendly.availability','Tue 10:30 open'],
-      ['Book slot','Open slots','calendly.book','slot confirmed'],
+      ['Open slots','Fit?','booking.availability','Tue 10:30 open'],
+      ['Book slot','Open slots','booking.book','slot confirmed'],
       ['CRM record','Book slot','hubspot.upsert','contact + booking deal'],
       ['Timed emails','CRM record','email.schedule','24h + 2h reminders']],
       skipped:['Decline email','Result','Mark kept','Recovery email','Error handler']},
@@ -393,9 +393,9 @@
     if(!card||!stageBadge)return;
     var n=stageCards.indexOf(card)+1;
     stageBadge.textContent=ar?('نموذج '+n+' من 7'):('Workflow '+n+' of 7');
-    stageTitle.textContent=card.dataset.title;
-    stageCat.textContent=card.dataset.catlabel+' · '+card.dataset.audience;
-    stageOut.textContent=card.dataset.outcome;
+    stageTitle.innerHTML=card.querySelector('h3').innerHTML;
+    stageCat.innerHTML=card.querySelector('.wf-card-aud').innerHTML;
+    stageOut.innerHTML=card.querySelector('.wf-card-out').innerHTML;
   }
   function syncStageFilter(){
     var cur=document.querySelector('.wf-card.active');
@@ -419,240 +419,3 @@
   if(prevBtn)prevBtn.addEventListener('click',function(){stepWorkflow(-1)});
   if(nextBtn)nextBtn.addEventListener('click',function(){stepWorkflow(1)});
 })();
-  // Tools → AI Core → Systems constellation. Class toggles only — no requestAnimationFrame.
-  (function(){
-    var ar=document.documentElement.lang==='ar';
-    var stage=document.getElementById('c-stage');
-    if(!stage)return;
-    var bar=document.getElementById('c-bar');
-    var payoffText=document.getElementById('c-payoff-text');
-    var resetBtn=document.getElementById('c-reset');
-    var tip=document.getElementById('c-tip');
-    var DEFAULT=ar?'اضغط أو مرّر على أي أداة لمشاهدة كيف يربطها الذكاء الاصطناعي بباقي نظامك.':'Hover or tap any tool to see the business outcome.';
-    var LEFT={
-      calendly:{rights:['gcal','slack'],also:['gmail'],payoff:'Calendly booking confirmed -> AI sends reminders & updates CRM automatically'},
-      stripe:{rights:['hubspot','slack'],payoff:'Stripe payment clears -> AI updates HubSpot deal stage & alerts your team in Slack'},
-      shopify:{rights:['hubspot'],also:['gmail'],payoff:'Abandoned cart or order triggers AI follow-up & syncs CRM'},
-      salla:{rights:['hubspot'],also:['gmail'],payoff:'Abandoned cart or order triggers AI follow-up & syncs CRM'},
-      gmail:{rights:['hubspot','outlook','zapier'],payoff:'New customer email -> AI logs it in HubSpot and drafts the next reply'},
-      forms:{rights:['hubspot','sheets','zapier'],payoff:'Form submitted -> AI qualifies the lead, logs it in Sheets, and syncs HubSpot'},
-      grain:{rights:['hubspot','notion','make'],payoff:'Grain call ends -> AI writes the notes to Notion and HubSpot, then runs the next Make scenario'},
-      clay:{rights:['sheets','make','outlook'],payoff:'Clay enrichment lands -> AI updates the sheet and kicks off the next Make scenario'}
-    };
-    var RIGHT_PAY={
-      hubspot:'HubSpot stays the system of record -> AI syncs the deal, contact, and next step from the trigger',
-      make:'Make runs the scenario -> AI turns the trigger into the next CRM and inbox action',
-      zapier:'Zapier catches the event -> AI routes it into the right follow-up',
-      slack:'Slack gets the alert -> AI posts the outcome as soon as the trigger lands',
-      outlook:'Outlook carries the note -> AI drafts it from the trigger and leaves the thread ready',
-      notion:'Notion holds the write-up -> AI files the call notes or form summary on the right page',
-      sheets:'Google Sheets logs the row -> AI writes the lead or order fields automatically',
-      gcal:'Google Calendar holds the time -> AI places the booking and lines up the reminders'
-    };
-    var AI={
-      claude:{lefts:['grain','gmail','calendly'],rights:['hubspot','notion','slack','gcal'],payoff:'Claude reads the thread or call -> AI updates HubSpot, files the note, and alerts Slack'},
-      chatgpt:{lefts:['shopify','salla','forms','gmail'],rights:['hubspot','sheets'],payoff:'ChatGPT writes the follow-up -> AI sends the email and syncs the CRM record'},
-      gemini:{lefts:['clay','forms'],rights:['sheets','gcal','notion'],payoff:'Gemini structures the data -> AI writes Sheets, Calendar, and the Notion page'},
-      grok:{lefts:['stripe','calendly','shopify'],rights:['slack','outlook','zapier'],payoff:'Grok watches the trigger -> AI alerts Slack and hands the next step to Zapier'}
-    };
-    var RIGHT={};
-    Object.keys(LEFT).forEach(function(lid){
-      (LEFT[lid].rights||[]).forEach(function(rid){
-        if(!RIGHT[rid])RIGHT[rid]={lefts:[]};
-        if(RIGHT[rid].lefts.indexOf(lid)<0)RIGHT[rid].lefts.push(lid);
-      });
-    });
-    if(ar){
-      var arLeft={
-        calendly:'تأكيد حجز Calendly ← الذكاء الاصطناعي يرسل التذكيرات ويحدّث الـ CRM تلقائياً',
-        stripe:'إتمام دفع Stripe ← الذكاء الاصطناعي يحدّث مرحلة الصفقة في HubSpot وينبّه الفريق في Slack',
-        shopify:'سلة متروكة أو طلب جديد ← متابعة بالذكاء الاصطناعي ومزامنة الـ CRM',
-        salla:'سلة متروكة أو طلب جديد ← متابعة بالذكاء الاصطناعي ومزامنة الـ CRM',
-        gmail:'بريد عميل جديد ← الذكاء الاصطناعي يسجله في HubSpot ويجهّز الرد التالي',
-        forms:'إرسال النموذج ← الذكاء الاصطناعي يؤهل العميل، يسجله في الجدول، ويحدّث HubSpot',
-        grain:'انتهاء مكالمة Grain ← الذكاء الاصطناعي يكتب الملاحظات في Notion وHubSpot ثم يشغّل سيناريو Make',
-        clay:'وصول بيانات Clay ← الذكاء الاصطناعي يحدّث الجدول ويطلق سيناريو Make التالي'
-      };
-      var arRight={
-        hubspot:'HubSpot يبقى سجل النظام ← الذكاء الاصطناعي يزامن الصفقة وجهة الاتصال والخطوة التالية من الحدث',
-        make:'Make يشغّل السيناريو ← الذكاء الاصطناعي يحوّل الحدث إلى الإجراء التالي في الـ CRM والبريد',
-        zapier:'Zapier يلتقط الحدث ← الذكاء الاصطناعي يوجهه إلى المتابعة المناسبة',
-        slack:'Slack يستقبل التنبيه ← الذكاء الاصطناعي ينشر النتيجة فور وقوع الحدث',
-        outlook:'Outlook يحمل الرسالة ← الذكاء الاصطناعي يصيغها من الحدث ويبقي المحادثة جاهزة',
-        notion:'Notion يحتفظ بالملخص ← الذكاء الاصطناعي يحفظ ملاحظات المكالمة أو النموذج في الصفحة الصحيحة',
-        sheets:'Google Sheets يسجل الصف ← الذكاء الاصطناعي يكتب بيانات العميل أو الطلب تلقائياً',
-        gcal:'Google Calendar يحفظ الموعد ← الذكاء الاصطناعي يثبت الحجز ويرتب التذكيرات'
-      };
-      var arAi={
-        claude:'Claude يقرأ المحادثة أو المكالمة ← الذكاء الاصطناعي يحدّث HubSpot ويحفظ الملاحظة وينبّه Slack',
-        chatgpt:'ChatGPT يكتب المتابعة ← الذكاء الاصطناعي يرسل البريد ويزامن سجل الـ CRM',
-        gemini:'Gemini ينظّم البيانات ← الذكاء الاصطناعي يكتب الجدول والتقويم وصفحة Notion',
-        grok:'Grok يراقب الحدث ← الذكاء الاصطناعي ينبّه Slack ويسلّم الخطوة التالية إلى Zapier'
-      };
-      Object.keys(arLeft).forEach(function(k){if(LEFT[k])LEFT[k].payoff=arLeft[k]});
-      Object.keys(arRight).forEach(function(k){RIGHT_PAY[k]=arRight[k]});
-      Object.keys(arAi).forEach(function(k){if(AI[k])AI[k].payoff=arAi[k]});
-    }
-    function paintPayoff(s){
-      if(!payoffText)return;
-      if(!ar){payoffText.textContent=s;return}
-      var brands=['Google Calendar','Google Sheets','ChatGPT','Calendly','HubSpot','Shopify','Gemini','Claude','Stripe','Zapier','Notion','Gmail','Outlook','Slack','Grain','Clay','Make','Grok','CRM'];
-      var html=String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]});
-      brands.forEach(function(b){
-        html=html.replace(new RegExp('(?<![A-Za-z0-9])'+b.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![A-Za-z0-9])','g'),'<span dir="ltr" class="ltr">'+b+'</span>');
-      });
-      payoffText.innerHTML=html;
-    }
-    var tiles=Array.prototype.slice.call(stage.querySelectorAll('.c-tile'));
-    var beams=Array.prototype.slice.call(document.querySelectorAll('#c-stage .c-beam'));
-    var locked=null;
-
-    function resolve(id){
-      if(!id)return null;
-      if(LEFT[id]){
-        var extra=LEFT[id].also||[];
-        return {side:'left',lefts:[id].concat(extra),rights:LEFT[id].rights.slice(),payoff:LEFT[id].payoff};
-      }
-      if(RIGHT[id])return {side:'right',lefts:RIGHT[id].lefts.slice(),rights:[id],payoff:RIGHT_PAY[id]||DEFAULT};
-      if(AI[id])return {side:'core',lefts:AI[id].lefts.slice(),rights:AI[id].rights.slice(),payoff:AI[id].payoff};
-      return null;
-    }
-    function has(list,id){return list.indexOf(id)>=0}
-    function apply(id){
-      var info=resolve(id);
-      stage.classList.toggle('has-focus',!!info);
-      if(bar)bar.classList.toggle('is-on',!!info);
-      paintPayoff(info?info.payoff:DEFAULT);
-      tiles.forEach(function(btn){
-        var bid=btn.getAttribute('data-id');
-        var side=btn.getAttribute('data-side');
-        var lit=false;
-        if(info){
-          if(bid===id)lit=true;
-          else if(side==='left'&&has(info.lefts,bid))lit=true;
-          else if(side==='right'&&has(info.rights,bid))lit=true;
-          else if(side==='core'&&info.side!=='core')lit=true;
-        }
-        btn.classList.toggle('lit',lit);
-        btn.classList.toggle('dim',!!info&&!lit);
-        btn.classList.toggle('is-source',!!info&&bid===id);
-        btn.setAttribute('aria-pressed',locked===bid?'true':'false');
-      });
-      beams.forEach(function(el){
-        var bid=el.getAttribute('data-id');
-        var side=el.getAttribute('data-side');
-        var hot=false;
-        if(info){
-          if(side==='left'&&has(info.lefts,bid))hot=true;
-          if(side==='right'&&has(info.rights,bid))hot=true;
-        }
-        el.classList.toggle('hot',hot);
-      });
-    }
-    function showTip(btn){
-      if(!tip)return;
-      var label=btn.getAttribute('data-label');
-      if(!label)return;
-      tip.textContent=label;
-      tip.hidden=false;
-      var r=btn.getBoundingClientRect();
-      var above=r.top>42;
-      tip.classList.toggle('is-below',!above);
-      tip.style.left=(r.left+r.width/2)+'px';
-      tip.style.top=(above?r.top-8:r.bottom+8)+'px';
-    }
-    function hideTip(){if(tip)tip.hidden=true}
-    tiles.forEach(function(btn){
-      var id=btn.getAttribute('data-id');
-      btn.addEventListener('pointerenter',function(){apply(id);showTip(btn)});
-      btn.addEventListener('pointerleave',function(){hideTip();apply(locked)});
-      btn.addEventListener('focus',function(){apply(id);showTip(btn)});
-      btn.addEventListener('blur',function(){hideTip();apply(locked)});
-      btn.addEventListener('click',function(){
-        locked=locked===id?null:id;
-        if(resetBtn)resetBtn.hidden=!locked;
-        apply(locked||id);
-      });
-    });
-    if(resetBtn){
-      resetBtn.addEventListener('click',function(){
-        locked=null;
-        resetBtn.hidden=true;
-        hideTip();
-        apply(null);
-      });
-    }
-    window.addEventListener('scroll',hideTip,{passive:true});
-    apply(null);
-  })();
-
-  // FAQs: one open at a time. Height/opacity run on a CSS transition.
-  (function(){
-    var items=document.querySelectorAll('.faq details');
-    if(!items.length)return;
-    function bodyOf(d){return d.querySelector('.faq-a')}
-    function onEnd(body, id, fn){
-      function handler(ev){
-        if(ev.propertyName!=='height'||ev.target!==body)return;
-        if(body._faq!==id)return;
-        body.removeEventListener('transitionend', handler);
-        fn();
-      }
-      body.addEventListener('transitionend', handler);
-    }
-    function expand(d){
-      var body=bodyOf(d);
-      if(!body)return;
-      var id=++body._seq||(body._seq=1);
-      body._faq=id;
-      d.open=true;
-      d.classList.add('is-open');
-      var from=body.getBoundingClientRect().height;
-      body.style.height='auto';
-      var end=body.getBoundingClientRect().height;
-      body.style.height=from+'px';
-      body.style.opacity='0';
-      void body.offsetWidth;
-      onEnd(body, id, function(){
-        if(!d.classList.contains('is-open'))return;
-        body.style.height='auto';
-      });
-      body.style.height=end+'px';
-      body.style.opacity='1';
-    }
-    function collapse(d){
-      var body=bodyOf(d);
-      if(!body)return;
-      var id=++body._seq||(body._seq=1);
-      body._faq=id;
-      d.classList.remove('is-open');
-      var from=body.getBoundingClientRect().height;
-      body.style.height=from+'px';
-      body.style.opacity=from?'1':'0';
-      void body.offsetWidth;
-      onEnd(body, id, function(){
-        if(d.classList.contains('is-open'))return;
-        d.open=false;
-        body.style.height='';
-        body.style.opacity='';
-      });
-      body.style.height='0px';
-      body.style.opacity='0';
-    }
-    items.forEach(function(d){
-      var summary=d.querySelector('summary');
-      if(!summary)return;
-      if(d.open)d.classList.add('is-open');
-      summary.addEventListener('click',function(e){
-        e.preventDefault();
-        var opening=!d.classList.contains('is-open');
-        if(opening){
-          items.forEach(function(o){if(o!==d&&o.classList.contains('is-open'))collapse(o)});
-          expand(d);
-        }else{
-          collapse(d);
-        }
-      });
-    });
-  })();
-

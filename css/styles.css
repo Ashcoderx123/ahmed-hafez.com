@@ -1417,3 +1417,6 @@ html[lang="ar"] .foot-meta a:hover,html[lang="ar"] .foot-meta a:focus-visible{co
   .foot-contacts{max-width:100%;min-width:0}
   .foot-card.git .tlink{max-width:100%}
 }
+
+/* Phones: the stage carries the workflows, so the card grid is hidden */
+@media(max-width:760px){.wf-grid{display:none}}

@@ -1,36 +1,28 @@
-# Ahmed Hafez — AI & No-Code Automation Consultant
+# Ahmed Hafez | Senior AE and GTM Automation
 
-> Ahmed Hafez is a Cairo-based AI and no-code automation consultant. He helps B2B agencies, SaaS teams, e-commerce brands, clinics, and service businesses across the Middle East automate sales, CRM, bookings, and operations. He works in English and Arabic.
+> Ahmed Hafez is a Senior Account Executive who sells B2B SaaS and builds the GTM automations behind the pipeline: lead routing, CRM hygiene, follow-ups, and handovers. The site is a personal portfolio for recruiters and hiring managers. He works in English and Arabic.
 
-Systems are built with native no-code tools so the client owns every workflow: Zapier, Make, Claude, ChatGPT, Gemini, Grok, Clay, HubSpot, Stripe, Slack, Google Workspace, Calendly, Notion, and Shopify. Zero custom code or APIs are required for client ownership. Workflows run inside the client's own accounts, with documentation and no lock-in.
+The work samples are systems he has built. Each one is shown as the sales problem, what he built, and the stack. Simulations run on synthetic sandbox data.
 
-## Core services
+## Work
 
-- [Audit Your Workflow Gaps](https://ahmed-hafez.com/#services): Map the current sales, booking, or operations process to find where leads stall and manual work piles up before building anything.
-- [Connect Your Stack With AI](https://ahmed-hafez.com/#services): Build practical AI automations that link forms, store, billing, CRM, and inbox so updates and follow-ups happen automatically.
-- [Train & Hand Over Full Ownership](https://ahmed-hafez.com/#services): Leave every workflow inside the client's own accounts, with clean documentation, so the team owns and scales the system with zero lock-in.
+- [Lead enrichment and ICP routing](https://ahmed-hafez.com/#workflows): Enrich a thin lead, score it against the ICP, and route a strong fit to the AE with a short brief.
+- [Call intelligence to CRM](https://ahmed-hafez.com/#workflows): Turn a call into CRM fields and leave an English or Arabic follow-up draft.
+- [Stripe payment to closed-won handover](https://ahmed-hafez.com/#workflows): Move a paid deal to closed-won and write a handover the CS owner can pick up.
+- [Renewal and churn early-warning](https://ahmed-hafez.com/#workflows): Scan upcoming renewals, score account health, and open the next task.
+- [Booking and no-show follow-up](https://ahmed-hafez.com/#workflows): Qualify an inbound request, book a time, and queue a reminder if they do not show.
+- [E-commerce cart recovery](https://ahmed-hafez.com/#workflows): Sync a paid order to the CRM and draft a follow-up when a checkout is left behind.
+- [Quote and proposal follow-up](https://ahmed-hafez.com/#workflows): Schedule follow-ups on a sent quote and alert the owner when the buyer writes back.
 
-## Showcase workflows
+## About
 
-- Waterfall Lead Enrichment & ICP Routing: Cuts manual lead research to zero and routes qualified prospects to the right rep in under 60 seconds.
-- Call Intelligence, CRM Hygiene & Bilingual Follow-Up: Eliminates post-call CRM admin and drafts tailored English or Arabic follow-ups automatically after every call.
-- Stripe Payment to Closed-Won & Client Handover: Updates deals and sends a structured onboarding handover the moment payment clears, with zero dropped details.
-- 60-Day Renewal & Churn Early-Warning Engine: Flags at-risk accounts 60 days before renewal so the team intervenes before revenue walks out the door.
-- Booking & No-Show Prevention: Qualifies web inquiries automatically, books confirmed slots, and cuts no-shows with timed email reminders.
-- E-commerce Order & Abandoned Cart Recovery: Syncs orders to the CRM in real time and recovers lost checkouts with personalized follow-up emails.
-- Quote & Proposal Follow-Up Engine: Follows up automatically on every sent quote and alerts the assigned rep the second a buyer replies.
-
-## Process
-
-1. Free 30-Min Audit: We find where leads, bookings, or orders get stuck.
-2. Workflow Blueprint: You get a plain plan of what to automate and why.
-3. Build & Test: The workflow is set up in your accounts and checked so it works.
-4. Handover & Training: Your team learns the system and keeps full ownership.
+Senior Account Executive at a B2B SaaS messaging company. Mid-market and enterprise accounts, retention and expansion across a large portfolio. Trains the team on AI tools and stands in for the sales manager when that seat needs cover.
 
 ## Links
 
 - [Website](https://ahmed-hafez.com/)
 - [Arabic](https://ahmed-hafez.com/ar/)
-- [Free 30-Min Consultancy Call](https://calendly.com/meet-with-ahmed-hai/consultation-30mins-en)
-- [Email](mailto:ahmedhafez@hai-automate.com)
-- [LinkedIn](https://www.linkedin.com/in/ahmedsherifhafez)
+- [Work](https://ahmed-hafez.com/#workflows)
+- [About](https://ahmed-hafez.com/#about)
+- [Contact](https://ahmed-hafez.com/#contact)
+- [LinkedIn](https://www.linkedin.com/in/ahmedsherifhafez/)

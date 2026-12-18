@@ -137,12 +137,12 @@
       'Error handler':['Make error handler route','Catches API errors. Resume, Break or retry up to 3 times','Logged error, safe retry or stop']
     },
     wf5:{
-      'Web inquiry':['Make custom webhook / web form','A new inquiry arrives from a clinic, travel, or service form','Name, email, service, preferred window'],
+      'Web inquiry':['Make custom webhook / web form','A new inquiry arrives from a web form','Name, email, service, preferred window'],
       'Qualify lead':['Claude prompt: inquiry qualification','Score intent and fit for the service before a slot is offered','Fit decision, intent, and language'],
       'Fit?':['Make Router: Fit','Route qualified inquiries to scheduling and everyone else to a polite decline','Branch decision: qualified vs not a fit'],
       'Decline email':['Gmail: send email','Filter: not a fit. Send a short, polite note and stop','Sent decline email'],
-      'Open slots':['Calendly: list availability','Filter: qualified. Read the next open times for the requested service','Open slot list'],
-      'Book slot':['Calendly: create booking','Hold the chosen time and mark it confirmed','Confirmed booking with time and host'],
+      'Open slots':['Booking page: list availability','Filter: qualified. Read the next open times for the requested service','Open slot list'],
+      'Book slot':['Booking page: create booking','Hold the chosen time and mark it confirmed','Confirmed booking with time and host'],
       'CRM record':['HubSpot: Create or update','Write the contact and a booking deal so the team can see the appointment','Contact and deal records'],
       'Timed emails':['Gmail: schedule emails','Queue a 24-hour reminder and a 2-hour reminder','Two scheduled reminder emails'],
       'Result':['Make Router: Result','After the appointment window, route kept visits and no-shows','Branch decision: kept vs no-show'],
@@ -217,8 +217,8 @@
       ['Web inquiry',null,'trigger received','web form · consultation'],
       ['Qualify lead','Web inquiry','claude.qualify','fit · book this week'],
       ['Fit?','Qualify lead','router: Fit','route = qualified'],
-      ['Open slots','Fit?','calendly.availability','Tue 10:30 open'],
-      ['Book slot','Open slots','calendly.book','slot confirmed'],
+      ['Open slots','Fit?','booking.availability','Tue 10:30 open'],
+      ['Book slot','Open slots','booking.book','slot confirmed'],
       ['CRM record','Book slot','hubspot.upsert','contact + booking deal'],
       ['Timed emails','CRM record','email.schedule','24h + 2h reminders']],
       skipped:['Decline email','Result','Mark kept','Recovery email','Error handler']},
@@ -393,9 +393,9 @@
     if(!card||!stageBadge)return;
     var n=stageCards.indexOf(card)+1;
     stageBadge.textContent=ar?('نموذج '+n+' من 7'):('Workflow '+n+' of 7');
-    stageTitle.textContent=card.dataset.title;
-    stageCat.textContent=card.dataset.catlabel+' · '+card.dataset.audience;
-    stageOut.textContent=card.dataset.outcome;
+    stageTitle.innerHTML=card.querySelector('h3').innerHTML;
+    stageCat.innerHTML=card.querySelector('.wf-card-aud').innerHTML;
+    stageOut.innerHTML=card.querySelector('.wf-card-out').innerHTML;
   }
   function syncStageFilter(){
     var cur=document.querySelector('.wf-card.active');
@@ -585,74 +585,3 @@
     window.addEventListener('scroll',hideTip,{passive:true});
     apply(null);
   })();
-
-  // FAQs: one open at a time. Height/opacity run on a CSS transition.
-  (function(){
-    var items=document.querySelectorAll('.faq details');
-    if(!items.length)return;
-    function bodyOf(d){return d.querySelector('.faq-a')}
-    function onEnd(body, id, fn){
-      function handler(ev){
-        if(ev.propertyName!=='height'||ev.target!==body)return;
-        if(body._faq!==id)return;
-        body.removeEventListener('transitionend', handler);
-        fn();
-      }
-      body.addEventListener('transitionend', handler);
-    }
-    function expand(d){
-      var body=bodyOf(d);
-      if(!body)return;
-      var id=++body._seq||(body._seq=1);
-      body._faq=id;
-      d.open=true;
-      d.classList.add('is-open');
-      var from=body.getBoundingClientRect().height;
-      body.style.height='auto';
-      var end=body.getBoundingClientRect().height;
-      body.style.height=from+'px';
-      body.style.opacity='0';
-      void body.offsetWidth;
-      onEnd(body, id, function(){
-        if(!d.classList.contains('is-open'))return;
-        body.style.height='auto';
-      });
-      body.style.height=end+'px';
-      body.style.opacity='1';
-    }
-    function collapse(d){
-      var body=bodyOf(d);
-      if(!body)return;
-      var id=++body._seq||(body._seq=1);
-      body._faq=id;
-      d.classList.remove('is-open');
-      var from=body.getBoundingClientRect().height;
-      body.style.height=from+'px';
-      body.style.opacity=from?'1':'0';
-      void body.offsetWidth;
-      onEnd(body, id, function(){
-        if(d.classList.contains('is-open'))return;
-        d.open=false;
-        body.style.height='';
-        body.style.opacity='';
-      });
-      body.style.height='0px';
-      body.style.opacity='0';
-    }
-    items.forEach(function(d){
-      var summary=d.querySelector('summary');
-      if(!summary)return;
-      if(d.open)d.classList.add('is-open');
-      summary.addEventListener('click',function(e){
-        e.preventDefault();
-        var opening=!d.classList.contains('is-open');
-        if(opening){
-          items.forEach(function(o){if(o!==d&&o.classList.contains('is-open'))collapse(o)});
-          expand(d);
-        }else{
-          collapse(d);
-        }
-      });
-    });
-  })();
-

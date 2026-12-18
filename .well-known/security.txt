@@ -1,4 +1,4 @@
-Contact: mailto:PLACEHOLDER@example.com
+Contact: https://www.linkedin.com/in/ahmedsherifhafez/
 Expires: 2027-12-12T00:00:00.000Z
 Preferred-Languages: en, ar
 Canonical: https://ahmed-hafez.com/.well-known/security.txt

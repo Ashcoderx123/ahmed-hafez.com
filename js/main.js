@@ -248,6 +248,8 @@
   document.querySelectorAll('.wf').forEach(function(card){
     var id=card.id,svg=card.querySelector('svg.graph'),canvas=card.querySelector('.canvas');
     if(!svg)return;
+    var vt=card.querySelector('template.graph-v');
+    if(vt&&window.matchMedia('(max-width:760px)').matches){var vs=vt.content.querySelector('svg').cloneNode(true);vs.style.minWidth='0';svg.replaceWith(vs);svg=vs}
     var groups=Array.prototype.slice.call(svg.querySelectorAll('g.nd, g.rt'));
     var nodes=groups.map(function(g){
       var isR=g.classList.contains('rt'),b;
@@ -273,7 +275,8 @@
     }
     var edges=Array.prototype.slice.call(svg.querySelectorAll('path.edge')).map(function(p){
       var n=nums(p.getAttribute('d'));
-      return {el:p,from:nearest(n[0],n[1],'start'),to:nearest(n[n.length-2],n[n.length-1],'end'),err:p.classList.contains('err')};
+      var byT=function(t){return nodes.filter(function(m){return m.title===t})[0]};
+      return {el:p,from:p.dataset.from?byT(p.dataset.from):nearest(n[0],n[1],'start'),to:p.dataset.to?byT(p.dataset.to):nearest(n[n.length-2],n[n.length-1],'end'),err:p.classList.contains('err')};
     });
     var pulses=Array.prototype.slice.call(svg.querySelectorAll('path.pulse'));
 
